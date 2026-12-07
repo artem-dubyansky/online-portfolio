@@ -1492,8 +1492,6 @@ async function createPortfolioDocx() {
   return docx.Packer.toBlob(document);
 }
 
-let portfolioWordObjectUrl = null;
-let portfolioWordFile = null;
 const portfolioDownloadUrls = [];
 
 function offerBlobDownload(blob, filename, description) {
@@ -1504,6 +1502,8 @@ function offerBlobDownload(blob, filename, description) {
   }
 
   result.replaceChildren();
+  portfolioDownloadUrls.forEach(url => URL.revokeObjectURL(url));
+  portfolioDownloadUrls.length = 0;
   const url = URL.createObjectURL(blob);
   portfolioDownloadUrls.push(url);
 
@@ -1543,19 +1543,10 @@ function offerBlobDownload(blob, filename, description) {
 
 async function exportPortfolioWord() {
   const button = document.getElementById("portfolio-word");
-  const result = document.getElementById("portfolio-export-result");
   if (button) { button.disabled = true; button.textContent = "Подготавливаю Word…"; }
   if (result) result.replaceChildren();
   try {
     const blob = await createPortfolioDocx();
-    if (portfolioWordObjectUrl) URL.revokeObjectURL(portfolioWordObjectUrl);
-    portfolioWordObjectUrl = URL.createObjectURL(blob);
-    portfolioWordFile = typeof File !== "undefined"
-      ? new File([blob], "portfolio-navigator-future.docx", {
-          type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        })
-      : null;
-
     offerBlobDownload(
       blob,
       "portfolio-navigator-future.docx",
