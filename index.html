@@ -4,11 +4,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#F5F7FA">
   <meta name="color-scheme" content="light">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Навигатор">
-  <meta name="description" content="Навигатор будущего — исследуй профессии, развивай навыки и создавай свой образовательный маршрут.">
+  <meta name="description" content="Навигатор будущего — изучай профессии, пробуй практические задания и собирай личное портфолио.">
   <title>Навигатор будущего</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <script src="app.js?v=17" defer></script>
+  <script src="app.js?v=18" defer></script>
 </head>
 <body>
   <header class="header">
@@ -39,49 +39,49 @@
       <button data-page="admission">Поступление</button>
     </nav>
 
-    <button class="profile-button" data-page="portfolio">Мой профиль</button>
+    <button class="profile-button" data-page="portfolio">Моё портфолио</button>
   </header>
 
   <main id="app" class="main" tabindex="-1">
     <section class="hero">
       <div class="hero-content">
-        <span class="eyebrow">ПРОФЕССИИ · ОБУЧЕНИЕ · ПРОЕКТЫ</span>
-        <h1>Разберись в профессиях.<br><span>Спланируй следующий шаг.</span></h1>
-        <p>Сравнивай профессиональные направления, выполняй практические задания и собирай проекты и достижения в одном месте.</p>
-        <button class="primary-button" data-page="orientation">Начать профориентацию →</button>
+        <span class="eyebrow">ПРОФЕССИИ · ОБУЧЕНИЕ · ПРАКТИКА</span>
+        <h1>Изучай профессии.<br><span>Планируй свой следующий шаг.</span></h1>
+        <p>Знакомься с профессиями, пробуй практические задания и собирай проекты и достижения в личном портфолио.</p>
+        <button class="primary-button" data-page="orientation">Пройти профориентацию</button>
       </div>
       <aside class="hero-summary" aria-label="О платформе">
-        <span class="hero-summary-label">ВНУТРИ ПРОЕКТА</span>
+        <span class="hero-summary-label">ЧТО ЕСТЬ НА ПЛАТФОРМЕ</span>
         <strong>8 разделов</strong>
-        <span>От профориентации и практики до выбора учебного заведения.</span>
+        <span>От первого теста и практики до портфолио и выбора учебного заведения.</span>
         <div class="hero-summary-rule"></div>
-        <span class="hero-summary-foot">Профессии · Практика · Образование</span>
+        <span class="hero-summary-foot">Тесты · Проекты · Обучение</span>
       </aside>
     </section>
 
     <section class="home-section">
       <div class="section-heading">
-        <span class="eyebrow">РАЗДЕЛЫ САЙТА</span>
-        <h2>Что можно сделать на сайте</h2>
-        <p>Материалы для знакомства с профессиями, планирования обучения и ведения личного портфолио.</p>
+        <span class="eyebrow">РАЗДЕЛЫ ПЛАТФОРМЫ</span>
+        <h2>Выбери, с чего начать</h2>
+        <p>Каждый раздел решает свою задачу — от изучения профессий до ведения портфолио.</p>
       </div>
 
       <div class="feature-grid">
-        <button class="feature-card" data-page="orientation"><span class="feature-number">01</span><span class="feature-index">01</span><strong>Профориентация</strong><span>Тесты и определение интересующих направлений.</span></button>
-        <button class="feature-card" data-page="professions"><span class="feature-number">02</span><span class="feature-index">02</span><strong>Мир профессий</strong><span>Знакомство с профессиями и их задачами.</span></button>
-        <button class="feature-card" data-page="practice"><span class="feature-number">03</span><span class="feature-index">03</span><strong>Практика и проекты</strong><span>Задания и создание собственных проектов.</span></button>
-        <button class="feature-card" data-page="education"><span class="feature-number">04</span><span class="feature-index">04</span><strong>Образование</strong><span>Учебные направления и курсы.</span></button>
-        <button class="feature-card" data-page="route"><span class="feature-number">05</span><span class="feature-index">05</span><strong>Мой маршрут</strong><span>Личные цели и план развития.</span></button>
-        <button class="feature-card" data-page="portfolio"><span class="feature-number">06</span><span class="feature-index">06</span><strong>Портфолио</strong><span>Проекты, достижения и навыки.</span></button>
-        <button class="feature-card" data-page="opportunities"><span class="feature-number">07</span><span class="feature-index">07</span><strong>Возможности</strong><span>Олимпиады, конкурсы и мероприятия.</span></button>
-        <button class="feature-card" data-page="admission"><span class="feature-number">08</span><span class="feature-index">08</span><strong>Поступление</strong><span>Вузы, специальности и подготовка.</span></button>
+        <button class="feature-card" data-page="orientation"><span class="feature-number">01</span><span class="feature-index">01</span><strong>Профориентация</strong><span>Ответь на вопросы о своих интересах и получи ориентир для дальнейшего поиска.</span></button>
+        <button class="feature-card" data-page="professions"><span class="feature-number">02</span><span class="feature-index">02</span><strong>Мир профессий</strong><span>Изучи задачи специалистов и навыки, которые нужны в работе.</span></button>
+        <button class="feature-card" data-page="practice"><span class="feature-number">03</span><span class="feature-index">03</span><strong>Практика и проекты</strong><span>Попробуй практические задания и сохрани свои проекты.</span></button>
+        <button class="feature-card" data-page="education"><span class="feature-number">04</span><span class="feature-index">04</span><strong>Образование</strong><span>Собери курсы и учебные программы с официальными ссылками.</span></button>
+        <button class="feature-card" data-page="route"><span class="feature-number">05</span><span class="feature-index">05</span><strong>Мой маршрут</strong><span>Запиши цели и отмечай выполненные шаги.</span></button>
+        <button class="feature-card" data-page="portfolio"><span class="feature-number">06</span><span class="feature-index">06</span><strong>Портфолио</strong><span>Собери проекты, олимпиады и другие достижения.</span></button>
+        <button class="feature-card" data-page="opportunities"><span class="feature-number">07</span><span class="feature-index">07</span><strong>Возможности</strong><span>Найди события и проверь условия участия.</span></button>
+        <button class="feature-card" data-page="admission"><span class="feature-number">08</span><span class="feature-index">08</span><strong>Поступление</strong><span>Сравни учебные заведения и требования к поступлению.</span></button>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <strong>Навигатор будущего</strong>
-    <p>Образовательная платформа для исследования профессий и развития.</p>
+    <p>Профессии, практические задания, обучение и личное портфолио.</p>
     <span>© 2026 Навигатор будущего</span>
   </footer>
 
