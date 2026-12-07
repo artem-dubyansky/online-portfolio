@@ -1209,7 +1209,7 @@ function renderPortfolio() {
       <h2>Экспорт портфолио</h2>
       <p class="muted small">Word можно скачать или отправить через системное меню «Поделиться». Для PDF откроется печать этой страницы: выбери «Сохранить как PDF» (на iPhone — значок «Поделиться» в окне печати, затем «Сохранить в Файлы»). В документ попадут анкета, проекты, достижения и фотографии грамот.</p>
       <div class="export-actions">
-        <button class="primary-button" id="portfolio-word">Скачать Word (.docx)</button>
+        <button class="primary-button" id="portfolio-word">Подготовить Word (.docx)</button>
         <button class="secondary-button" id="portfolio-pdf">Подготовить PDF</button>
         <div id="portfolio-export-result" class="portfolio-export-result" aria-live="polite"></div>
         <button class="secondary-button" id="portfolio-text">Скачать текст портфолио (TXT)</button>
@@ -1494,6 +1494,52 @@ async function createPortfolioDocx() {
 
 let portfolioWordObjectUrl = null;
 let portfolioWordFile = null;
+const portfolioDownloadUrls = [];
+
+function offerBlobDownload(blob, filename, description) {
+  const result = document.getElementById("portfolio-export-result");
+  if (!result) {
+    showNotice("Не найден блок для скачивания файла.", "error");
+    return;
+  }
+
+  result.replaceChildren();
+  const url = URL.createObjectURL(blob);
+  portfolioDownloadUrls.push(url);
+
+  const message = document.createElement("p");
+  message.className = "portfolio-export-message";
+  message.textContent = description || "Файл подготовлен. Нажми на ссылку, чтобы открыть или сохранить его.";
+
+  const link = document.createElement("a");
+  link.className = "primary-button portfolio-file-link";
+  link.href = url;
+  link.download = filename;
+  link.textContent = "Открыть / скачать файл";
+  result.append(message, link);
+
+  if (typeof File !== "undefined" && navigator.share && navigator.canShare) {
+    try {
+      const file = new File([blob], filename, { type: blob.type || "application/octet-stream" });
+      if (navigator.canShare({ files: [file] })) {
+        const share = document.createElement("button");
+        share.type = "button";
+        share.className = "secondary-button";
+        share.textContent = "Поделиться файлом";
+        share.addEventListener("click", async () => {
+          try {
+            await navigator.share({ files: [file], title: filename });
+          } catch (error) {
+            if (error.name !== "AbortError") showNotice("Не удалось открыть меню «Поделиться». Используй ссылку на файл.", "warning");
+          }
+        });
+        result.append(share);
+      }
+    } catch (error) {
+      console.warn("Передача файла через системное меню недоступна:", error);
+    }
+  }
+}
 
 async function exportPortfolioWord() {
   const button = document.getElementById("portfolio-word");
@@ -1504,43 +1550,18 @@ async function exportPortfolioWord() {
     const blob = await createPortfolioDocx();
     if (portfolioWordObjectUrl) URL.revokeObjectURL(portfolioWordObjectUrl);
     portfolioWordObjectUrl = URL.createObjectURL(blob);
-    portfolioWordFile = new File([blob], "portfolio-navigator-future.docx", {
-      type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-    });
+    portfolioWordFile = typeof File !== "undefined"
+      ? new File([blob], "portfolio-navigator-future.docx", {
+          type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        })
+      : null;
 
-    if (result) {
-      const message = document.createElement("p");
-      message.className = "portfolio-export-message";
-      message.textContent = "Документ Word готов. Нажми на ссылку ниже, чтобы открыть или сохранить файл.";
-      const link = document.createElement("a");
-      link.className = "primary-button portfolio-file-link";
-      link.href = portfolioWordObjectUrl;
-      link.download = "portfolio-navigator-future.docx";
-      link.textContent = "Открыть / скачать Word";
-      result.append(message, link);
-
-      if (navigator.share && navigator.canShare) {
-        try {
-          if (navigator.canShare({ files: [portfolioWordFile] })) {
-            const share = document.createElement("button");
-            share.type = "button";
-            share.className = "secondary-button";
-            share.textContent = "Поделиться файлом";
-            share.addEventListener("click", async () => {
-              try {
-                await navigator.share({ files: [portfolioWordFile], title: "Портфолио ученика" });
-              } catch (error) {
-                if (error.name !== "AbortError") showNotice("Не удалось открыть меню «Поделиться». Используй ссылку на файл.", "warning");
-              }
-            });
-            result.append(share);
-          }
-        } catch (error) {
-          console.warn("Проверка передачи файла не удалась:", error);
-        }
-      }
-      showNotice("Файл Word подготовлен. Используй появившуюся ссылку или кнопку «Поделиться файлом».");
-    }
+    offerBlobDownload(
+      blob,
+      "portfolio-navigator-future.docx",
+      "Документ Word готов. Нажми на ссылку ниже, чтобы открыть или сохранить файл."
+    );
+    showNotice("Файл Word подготовлен. Используй появившуюся ссылку или кнопку «Поделиться файлом».");
   } catch (error) {
     console.error("Ошибка экспорта DOCX:", error);
     showNotice(error.message || "Не удалось создать документ Word. Попробуй ещё раз.", "error");
@@ -1624,10 +1645,12 @@ function printPortfolio() {
 function exportPortfolioText() {
   const p = data.profile || {};
   const lines = ["ПОРТФОЛИО УЧЕНИКА", "", `ФИО: ${p.name || "Не заполнено"}`, `Класс: ${p.grade || "Не заполнено"}`, `Школа: ${p.school || "Не заполнено"}`, `Город: ${p.city || "Не заполнено"}`, `Интересы: ${p.interests || "Не указаны"}`, `Навыки: ${p.skills || "Не указаны"}`, "", "ПРОЕКТЫ"];
-  data.projects.forEach((x,i) => lines.push(`${i+1}. ${x.title}`, x.description || ""));
+  data.projects.forEach((x,i) => lines.push(`${i+1}. ${x.title || "Проект"}`, x.description || ""));
   lines.push("", "ОЛИМПИАДЫ, КОНКУРСЫ И ДОСТИЖЕНИЯ");
   data.achievements.forEach((item,i) => { const x=getAchievementDetails(item); lines.push(`${i+1}. ${x.title}`, [x.subject,x.grade,x.stage,x.result,x.year].filter(Boolean).join(" · ")); });
-  downloadBlob("\ufeff" + lines.join("\n"), "text/plain;charset=utf-8", "portfolio-navigator-future.txt");
+  const blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/plain;charset=utf-8" });
+  offerBlobDownload(blob, "portfolio-navigator-future.txt", "Текстовая версия портфолио готова.");
+  showNotice("TXT-файл подготовлен. Сохрани его по ссылке или через меню «Поделиться».");
 }
 
 function drawProjects() {
@@ -1758,12 +1781,8 @@ function exportData() {
     type: "application/json"
   });
 
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "navigator-future-portfolio.json";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  offerBlobDownload(blob, "navigator-future-portfolio.json", "Резервная копия JSON готова. Сохрани её отдельно, чтобы не потерять данные.");
+  showNotice("Резервная копия подготовлена. Сохрани файл по ссылке или через меню «Поделиться».");
 }
 
 
@@ -1832,7 +1851,9 @@ document.addEventListener("click", event => {
 }, true);
 
 document.addEventListener("click", event => {
-  const pageButton = event.target.closest("[data-page]");
+  const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+  if (!target) return;
+  const pageButton = target.closest("[data-page]");
 
   if (pageButton) {
     event.preventDefault();
@@ -1846,12 +1867,9 @@ document.addEventListener("click", event => {
     return;
   }
 
-  const professionBack = event.target.closest("[data-profession-back]");
+  const professionBack = target.closest("[data-profession-back]");
   if (professionBack) {
-    const query = (document.getElementById("profession-search")?.value || "").toLowerCase();
-    drawProfessions(professions.filter(item =>
-      `${item.name} ${item.field} ${item.description}`.toLowerCase().includes(query)
-    ));
+    drawProfessions(getProfessionMatches());
     return;
   }
 
