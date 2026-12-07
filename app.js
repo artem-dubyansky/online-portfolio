@@ -118,14 +118,14 @@ function escapeHTML(value) {
 
 const app = document.getElementById("app");
 const pages = {
-  orientation: { title: "Профориентация", description: "Ответь на вопросы о своих интересах и узнай, какие направления стоит исследовать." },
-  professions: { title: "Мир профессий", description: "Изучай профессии, задачи специалистов и необходимые навыки." },
-  practice: { title: "Практика и проекты", description: "Проверяй интерес к профессиям с помощью практических заданий." },
-  education: { title: "Образование", description: "Изучай образовательные направления и планируй развитие навыков." },
-  route: { title: "Мой маршрут", description: "Создай личный план и отмечай выполненные шаги." },
-  portfolio: { title: "Портфолио", description: "Собирай проекты, достижения и результаты своей работы." },
-  opportunities: { title: "Возможности", description: "Раздел для поиска олимпиад, конкурсов и мероприятий." },
-  admission: { title: "Поступление", description: "Подготовь список интересующих учебных заведений и направлений." }
+  orientation: { title: "Профориентация", description: "Ответь на 15 вопросов. Результат покажет, какие области тебе интересны и с чего можно начать знакомство с профессиями." },
+  professions: { title: "Мир профессий", description: "Сравнивай профессии по задачам, рабочим областям и навыкам, которые пригодятся специалисту." },
+  practice: { title: "Практика и проекты", description: "Выполняй небольшие задания по разным направлениям и сохраняй результаты своих проектов." },
+  education: { title: "Образование", description: "Собирай список курсов, кружков и учебных программ со ссылками на официальные страницы." },
+  route: { title: "Мой маршрут", description: "Записывай цели и конкретные шаги: что изучить, где попробовать силы и что уже сделано." },
+  portfolio: { title: "Портфолио", description: "Добавляй учебные проекты, олимпиады и другие достижения. Собранные материалы можно оформить в документ." },
+  opportunities: { title: "Возможности", description: "Веди список олимпиад, конкурсов и мероприятий, проверяя даты и условия у организаторов." },
+  admission: { title: "Поступление", description: "Сравнивай учебные заведения, направления подготовки, экзамены и сроки приёма." }
 };
 
 const professions = [
@@ -696,24 +696,24 @@ function renderHome() {
   app.innerHTML = `
     <section class="hero">
       <div class="hero-content">
-        <span class="eyebrow">ТВОЁ БУДУЩЕЕ НАЧИНАЕТСЯ ЗДЕСЬ</span>
-        <h1>Найди своё направление.<br><span>Построй собственный путь.</span></h1>
-        <p>Исследуй профессии, пробуй себя в разных направлениях, развивай навыки и создавай портфолио.</p>
+        <span class="eyebrow">ПРОФЕССИИ · ОБУЧЕНИЕ · ПРОЕКТЫ</span>
+        <h1>Разберись в профессиях.<br><span>Спланируй следующий шаг.</span></h1>
+        <p>Сравнивай профессиональные направления, выполняй практические задания и собирай проекты и достижения в одном месте.</p>
         <button class="primary-button" data-page="orientation">Начать профориентацию →</button>
       </div>
       <aside class="hero-summary" aria-label="О платформе">
-        <span class="hero-summary-label">ТВОЯ ТРАЕКТОРИЯ</span>
-        <strong>8 направлений</strong>
-        <span>От первого знакомства с профессиями до подготовки к поступлению.</span>
+        <span class="hero-summary-label">ВНУТРИ ПРОЕКТА</span>
+        <strong>8 разделов</strong>
+        <span>От профориентации и практики до выбора учебного заведения.</span>
         <div class="hero-summary-rule"></div>
-        <span class="hero-summary-foot">Исследуй · Практикуйся · Планируй</span>
+        <span class="hero-summary-foot">Профессии · Практика · Образование</span>
       </aside>
     </section>
     <section class="home-section">
       <div class="section-heading">
-        <span class="eyebrow">ВОЗМОЖНОСТИ ПЛАТФОРМЫ</span>
-        <h2>Твой путь к будущей профессии</h2>
-        <p>Восемь разделов для исследования интересов и построения образовательного маршрута.</p>
+        <span class="eyebrow">РАЗДЕЛЫ САЙТА</span>
+        <h2>Что можно сделать на сайте</h2>
+        <p>Материалы для знакомства с профессиями, планирования обучения и ведения личного портфолио.</p>
       </div>
       <div class="feature-grid">
         ${Object.entries(pages).map(([id, page], index) => `
@@ -734,9 +734,9 @@ function renderOrientation() {
   app.innerHTML = `<section class="page">${pageHeader("orientation")}
     ${hasNewResult ? `
       <div class="result-box diagnostic-result">
-        <span class="eyebrow">ТВОЙ ПРОФИЛЬ ИНТЕРЕСОВ</span>
+        <span class="eyebrow">РЕЗУЛЬТАТ АНКЕТЫ</span>
         <h2>${escapeHTML(result.name)}</h2>
-        <p>По твоим ответам эти направления стоит исследовать в первую очередь. Это ориентир для знакомства с профессиями, а не оценка способностей и не окончательный выбор.</p>
+        <p>Ответы чаще относились к этим областям. Используй результат как подсказку для дальнейшего знакомства с профессиями, а не как оценку способностей или готовый выбор.</p>
         <h3>Направления, которые тебе интересны</h3>
         <div class="diagnostic-list">
           ${result.directions.map((item, index) => `
@@ -745,7 +745,7 @@ function renderOrientation() {
               <div class="progress-track"><div class="progress-fill" style="width:${item.percent}%"></div></div>
             </div>`).join("")}
         </div>
-        <h3>Сильнее выраженные предпочтения</h3>
+        <h3>Навыки и рабочие предпочтения</h3>
         <div class="diagnostic-tags">
           ${result.skills.map(item => `<span class="tag">${escapeHTML(item.name)}</span>`).join("")}
         </div>
@@ -762,7 +762,7 @@ function renderOrientation() {
       </div>` : `
       <div class="notice diagnostic-intro">
         <strong>15 вопросов · 3 части · около 5 минут</strong>
-        <p>Изучим твои интересы, подход к решению задач и предпочтения в работе. В результате ты получишь несколько направлений для исследования и список выраженных предпочтений.</p>
+        <p>Вопросы касаются интересов, решения задач и предпочтений в работе. В конце появится список областей, которые можно изучить подробнее.</p>
       </div>
       <div id="quiz-container"></div>`}
   </section>`;
@@ -809,7 +809,7 @@ function renderQuiz() {
       skills,
       interestScores,
       skillScores,
-      nextStep: fieldDescriptions[best.key] + ". Начни с одной профессии и попробуй небольшое практическое задание."
+      nextStep: "Для начала изучи одну профессию из области «" + fieldNames[best.key] + "» и выполни связанное с ней практическое задание."
     };
 
     if (!saveData()) return;
@@ -1342,18 +1342,18 @@ function buildPortfolioHTML() {
   '.meta{color:#687586;font-size:10pt}.certificate{display:block;max-width:100%;width:auto;height:auto;max-height:145mm;object-fit:contain;margin:5mm auto 2mm;break-inside:avoid;page-break-inside:avoid}' +
   '.empty{color:#687586;font-style:italic}.generated{margin-top:18mm;padding-top:4mm;border-top:1px solid #dfe5ed;color:#687586;font-size:9pt}' +
   '@page{size:A4;margin:18mm 16mm}@media print{body{max-width:none}.cover{min-height:255mm}}' +
-  '</style></head><body><section class="cover"><div class="brand">Навигатор будущего · Личное портфолио</div>' +
-  '<h1>Портфолио ученика</h1><div class="cover-subtitle">Образовательные достижения, проекты и развитие навыков</div>' +
+  '</style></head><body><section class="cover"><div class="brand">Навигатор будущего</div>' +
+  '<h1>Портфолио ученика</h1><div class="cover-subtitle">Проекты, олимпиады и другие достижения</div>' +
   '<div class="cover-name">' + escapeHTML(p.name || "Имя ученика") + '</div><div class="cover-meta">' +
   escapeHTML([p.grade, p.school, p.city].filter(Boolean).join(" · ") || "Класс · Учебное заведение · Город") +
-  '</div></section><section><h2>1. Обо мне</h2>' +
+  '</div></section><section><h2>1. Сведения об ученике</h2>' +
   field("ФИО", p.name) + field("Класс или курс", p.grade) + field("Учебное заведение", p.school) + field("Город", p.city) +
   field("Интересующие направления", p.interests, "Не указаны") + field("Навыки и дисциплины", p.skills, "Не указаны") +
-  '</section><section><h2>2. Проекты и практические работы</h2>' +
+  '</section><section><h2>2. Проекты и работы</h2>' +
   (projects || '<p class="empty">Проекты пока не добавлены.</p>') +
-  '</section><section><h2>3. Олимпиады, конкурсы и достижения</h2>' +
+  '</section><section><h2>3. Олимпиады и достижения</h2>' +
   (achievements || '<p class="empty">Достижения пока не добавлены.</p>') +
-  '</section><p class="generated">Сформировано в образовательной платформе «Навигатор будущего» · ' +
+  '</section><p class="generated">Подготовлено в «Навигаторе будущего» · ' +
   new Date().toLocaleDateString("ru-RU") + '</p></body></html>';
 }
 
@@ -1417,10 +1417,10 @@ async function createPortfolioDocx() {
   const children = [
     wordParagraph(docx, "НАВИГАТОР БУДУЩЕГО", { size: 20, bold: true, color: "2457A6", alignment: docx.AlignmentType.CENTER, after: 500 }),
     wordParagraph(docx, "ПОРТФОЛИО УЧЕНИКА", { size: 38, bold: true, color: "1D2938", alignment: docx.AlignmentType.CENTER, after: 280 }),
-    wordParagraph(docx, "Образовательные достижения, проекты и развитие навыков", { size: 22, color: "687586", alignment: docx.AlignmentType.CENTER, after: 900 }),
+    wordParagraph(docx, "Проекты, олимпиады и другие достижения", { size: 22, color: "687586", alignment: docx.AlignmentType.CENTER, after: 900 }),
     wordParagraph(docx, p.name || "Имя ученика", { size: 30, bold: true, color: "2457A6", alignment: docx.AlignmentType.CENTER, after: 180 }),
     wordParagraph(docx, [p.grade, p.school, p.city].filter(Boolean).join(" · ") || "Класс · Учебное заведение · Город", { size: 20, color: "687586", alignment: docx.AlignmentType.CENTER, after: 300 }),
-    wordHeading(docx, "1. Обо мне", true)
+    wordHeading(docx, "1. Сведения об ученике", true)
   ];
 
   const profileFields = [
@@ -1437,14 +1437,14 @@ async function createPortfolioDocx() {
     }));
   });
 
-  children.push(wordHeading(docx, "2. Проекты и практические работы"));
+  children.push(wordHeading(docx, "2. Проекты и работы"));
   if (!data.projects.length) children.push(wordParagraph(docx, "Проекты пока не добавлены.", { color: "687586" }));
   data.projects.forEach((item, index) => {
     children.push(wordParagraph(docx, (index + 1) + ". " + (item.title || "Проект"), { bold: true, color: "1D2938", after: 70 }));
     children.push(wordParagraph(docx, item.description || "Описание не добавлено.", { after: 220 }));
   });
 
-  children.push(wordHeading(docx, "3. Олимпиады, конкурсы и достижения"));
+  children.push(wordHeading(docx, "3. Олимпиады и достижения"));
   if (!data.achievements.length) children.push(wordParagraph(docx, "Достижения пока не добавлены.", { color: "687586" }));
   for (let index = 0; index < data.achievements.length; index++) {
     const item = data.achievements[index];
@@ -1479,7 +1479,7 @@ async function createPortfolioDocx() {
     }
   }
 
-  children.push(wordParagraph(docx, "Сформировано в «Навигаторе будущего» · " + new Date().toLocaleDateString("ru-RU"), { size: 18, color: "687586", after: 0 }));
+  children.push(wordParagraph(docx, "Подготовлено в «Навигаторе будущего» · " + new Date().toLocaleDateString("ru-RU"), { size: 18, color: "687586", after: 0 }));
   const document = new docx.Document({
     creator: "Навигатор будущего",
     title: "Портфолио ученика",
@@ -1544,6 +1544,7 @@ function offerBlobDownload(blob, filename, description) {
 async function exportPortfolioWord() {
   const button = document.getElementById("portfolio-word");
   if (button) { button.disabled = true; button.textContent = "Подготавливаю Word…"; }
+  const result = document.getElementById("portfolio-export-result");
   if (result) result.replaceChildren();
   try {
     const blob = await createPortfolioDocx();
