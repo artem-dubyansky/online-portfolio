@@ -51,19 +51,25 @@ function readStorage(key, fallback) {
 
 
 function showNotice(message, type = "success") {
-  const root = document.getElementById("app");
+  const root = document.body;
   if (!root) return;
-  let notice = root.querySelector("#app-notice");
+  let notice = document.getElementById("app-notice");
   if (!notice) {
     notice = document.createElement("div");
     notice.id = "app-notice";
     notice.className = "app-notice";
-    notice.setAttribute("role", "status");
-    notice.setAttribute("aria-live", "polite");
-    root.prepend(notice);
+    root.append(notice);
   }
+  window.clearTimeout(notice.dismissTimer);
+  notice.setAttribute("role", type === "error" ? "alert" : "status");
+  notice.setAttribute("aria-live", type === "error" ? "assertive" : "polite");
   notice.className = "app-notice" + (type === "error" ? " is-error" : type === "warning" ? " is-warning" : "");
   notice.textContent = String(message || "");
+  requestAnimationFrame(() => notice.classList.add("is-visible"));
+  notice.dismissTimer = window.setTimeout(() => {
+    notice.classList.remove("is-visible");
+    window.setTimeout(() => notice.remove(), 220);
+  }, 3600);
 }
 
 function confirmInPage(message) {
@@ -1192,6 +1198,7 @@ function renderEducation() {
     try { localStorage.setItem(key, JSON.stringify(items)); } catch { items.pop(); return showNotice("Не удалось сохранить запись. Возможно, закончилось место в браузере."); }
     ["edu-title","edu-organizer","edu-direction","edu-age","edu-dates","edu-cost","edu-conditions","edu-source"].forEach(id => document.getElementById(id).value = "");
     draw();
+    showNotice("Курс добавлен в твой список.");
   });
   draw();
 }
@@ -1219,9 +1226,10 @@ function renderRoute() {
     if (!title) return;
 
     data.route.push({ id: createId(), title, done: false });
-    saveData();
+    if (!saveData()) { data.route.pop(); return; }
     input.value = "";
     drawRoute();
+    showNotice("Шаг добавлен в твой маршрут.");
   });
 }
 
@@ -1303,6 +1311,7 @@ function renderPortfolio() {
     data.projects.push({ id: createId(), title, description });
     if (!saveData()) { data.projects.pop(); return; }
     drawProjects(); document.getElementById("project-title").value = ""; document.getElementById("project-description").value = "";
+    showNotice("Проект добавлен в портфолио.");
   });
   document.getElementById("achievement-add").addEventListener("click", async () => {
     const title = document.getElementById("achievement-title").value.trim();
@@ -1329,6 +1338,7 @@ function renderPortfolio() {
     if (!saveData()) { data.achievements.pop(); return; }
     ["achievement-title","achievement-year","achievement-photo"].forEach(id => document.getElementById(id).value = "");
     drawAchievements();
+    showNotice("Достижение добавлено в портфолио.");
   });
   document.getElementById("portfolio-word").addEventListener("click", exportPortfolioWord);
   document.getElementById("portfolio-pdf").addEventListener("click", printPortfolio);
@@ -1338,7 +1348,10 @@ function renderPortfolio() {
     if (!await confirmInPage("Удалить все данные портфолио, маршрута, обучения и возможностей на этом устройстве? Перед удалением скачай резервную копию.")) return;
     data = JSON.parse(JSON.stringify(defaultData));
     ["navigator_universities_v1","navigator_education_v1","navigator_opportunities_v1"].forEach(key => { try { localStorage.removeItem(key); } catch {} });
-    saveData(); renderPortfolio();
+    if (saveData()) {
+      renderPortfolio();
+      showNotice("Данные на этом устройстве удалены.");
+    }
   });
   drawProjects(); drawAchievements();
 }
@@ -1781,6 +1794,7 @@ function renderOpportunities() {
     try { localStorage.setItem(key, JSON.stringify(items)); } catch { items.pop(); return showNotice("Не удалось сохранить запись. Проверь свободное место в браузере."); }
     ["opp-title","opp-organizer","opp-direction","opp-age","opp-dates","opp-deadline","opp-format","opp-source"].forEach(id => document.getElementById(id).value = "");
     draw();
+    showNotice("Возможность добавлена в каталог.");
   });
   document.getElementById("opp-search").addEventListener("input", draw); draw();
 }
@@ -1823,6 +1837,7 @@ function renderAdmission() {
     universities.push({ id: createId(), name, city: get("uni-city"), country: "", direction: get("uni-direction"), level: get("uni-level"), exams: get("uni-exams"), deadline: get("uni-deadline"), source, status: get("uni-status") });
     if (!save()) { universities.pop(); return; }
     ["uni-name","uni-city","uni-direction","uni-exams","uni-deadline","uni-source"].forEach(id => document.getElementById(id).value = ""); draw();
+    showNotice("Учебное заведение добавлено в список.");
   }); draw();
 }
 
@@ -1934,33 +1949,43 @@ document.addEventListener("click", event => {
   const routeCheck = event.target.closest("[data-route-check]");
   if (routeCheck) {
     const item = data.route.find(row => row.id === routeCheck.dataset.routeCheck);
-    if (item) item.done = routeCheck.checked;
-    saveData();
+    if (item) {
+      const previous = item.done;
+      item.done = routeCheck.checked;
+      if (!saveData()) item.done = previous;
+      else showNotice(routeCheck.checked ? "Шаг отмечен как выполненный." : "Шаг возвращён в план.");
+    }
     drawRoute();
     return;
   }
 
   const routeDelete = event.target.closest("[data-route-delete]");
   if (routeDelete) {
+    const previous = data.route;
     data.route = data.route.filter(row => row.id !== routeDelete.dataset.routeDelete);
-    saveData();
+    if (!saveData()) { data.route = previous; return; }
     drawRoute();
+    showNotice("Шаг удалён из маршрута.");
     return;
   }
 
   const projectDelete = event.target.closest("[data-project-delete]");
   if (projectDelete) {
+    const previous = data.projects;
     data.projects = data.projects.filter(row => row.id !== projectDelete.dataset.projectDelete);
-    saveData();
+    if (!saveData()) { data.projects = previous; return; }
     drawProjects();
+    showNotice("Проект удалён.");
     return;
   }
 
   const achievementDelete = event.target.closest("[data-achievement-delete]");
   if (achievementDelete) {
+    const previous = data.achievements;
     data.achievements = data.achievements.filter(row => row.id !== achievementDelete.dataset.achievementDelete);
-    saveData();
+    if (!saveData()) { data.achievements = previous; return; }
     drawAchievements();
+    showNotice("Достижение удалено.");
     return;
   }
 
@@ -1971,8 +1996,8 @@ document.addEventListener("click", event => {
       title: `Практика: ${addRoute.dataset.addRoute}`,
       done: false
     });
-    saveData();
-    showNotice("Задание добавлено в твой маршрут.");
+    if (!saveData()) { data.route.pop(); return; }
+    showNotice("Знакомство с профессией добавлено в твой маршрут.");
     return;
   }
 
@@ -1982,12 +2007,12 @@ document.addEventListener("click", event => {
     if (!Array.isArray(universities)) universities = [];
     universities = universities.filter(item => (typeof item === "string" ? item : item.id) !== universityDelete.dataset.universityDelete);
     try { localStorage.setItem(key, JSON.stringify(universities)); } catch { showNotice("Не удалось обновить список."); return; }
-    renderAdmission(); return;
+    renderAdmission(); showNotice("Учебное заведение удалено из списка."); return;
   }
   const educationDelete = event.target.closest("[data-edu-delete]");
-  if (educationDelete) { const key = "navigator_education_v1"; let items = readStorage(key, []); items.splice(Number(educationDelete.dataset.eduDelete), 1); try { localStorage.setItem(key, JSON.stringify(items)); } catch { return showNotice("Не удалось обновить список."); } renderEducation(); return; }
+  if (educationDelete) { const key = "navigator_education_v1"; let items = readStorage(key, []); items.splice(Number(educationDelete.dataset.eduDelete), 1); try { localStorage.setItem(key, JSON.stringify(items)); } catch { return showNotice("Не удалось обновить список.", "error"); } renderEducation(); showNotice("Курс удалён из списка."); return; }
   const opportunityDelete = event.target.closest("[data-opp-delete]");
-  if (opportunityDelete) { const key = "navigator_opportunities_v1"; let items = readStorage(key, []); items.splice(Number(opportunityDelete.dataset.oppDelete), 1); try { localStorage.setItem(key, JSON.stringify(items)); } catch { return showNotice("Не удалось обновить каталог."); } renderOpportunities(); }
+  if (opportunityDelete) { const key = "navigator_opportunities_v1"; let items = readStorage(key, []); items.splice(Number(opportunityDelete.dataset.oppDelete), 1); try { localStorage.setItem(key, JSON.stringify(items)); } catch { return showNotice("Не удалось обновить каталог.", "error"); } renderOpportunities(); showNotice("Возможность удалена из каталога."); }
 });
 
 document.addEventListener("click", event => {
@@ -1996,6 +2021,7 @@ document.addEventListener("click", event => {
     data.testResult = null;
     saveData();
     renderOrientation();
+    showNotice("Можно пройти диагностику заново.");
   }
 });
 

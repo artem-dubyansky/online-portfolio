@@ -1338,3 +1338,30 @@ a { color: var(--accent-strong); }
 .tool-links button:hover span{color:var(--accent)}
 @media(max-width:760px){.home-hero{grid-template-columns:1fr;padding:44px 0 48px;gap:28px}.home-hero h1{font-size:clamp(40px,11vw,60px)}.home-lead{font-size:16px}.home-snapshot{max-width:none}.path-row{grid-template-columns:1fr;gap:20px;padding:30px 0}.path-example{max-width:none}.home-tools{grid-template-columns:1fr;gap:20px;padding:50px 0 60px}.home-path{padding-top:52px}}
 @media(prefers-reduced-motion:no-preference){.path-example{transition:border-color .18s ease}.path-example:hover{border-color:var(--accent)}}
+
+
+/* Короткие подтверждения действий */
+.app-notice {
+  position: fixed;
+  z-index: 1000;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  width: min(520px, calc(100% - 28px));
+  margin: 0;
+  padding: 13px 17px;
+  border: 1px solid #cbdcf5;
+  border-radius: 8px;
+  background: #f2f7ff;
+  color: #24466f;
+  box-shadow: 0 8px 28px rgba(25, 38, 55, .14);
+  font-size: 14px;
+  line-height: 1.45;
+  opacity: 0;
+  transform: translate(-50%, -10px);
+  transition: opacity .18s ease, transform .18s ease;
+  pointer-events: none;
+}
+.app-notice.is-visible { opacity: 1; transform: translate(-50%, 0); }
+.app-notice.is-warning { border-color: #e7d7a7; background: #fff9e9; color: #70551b; }
+.app-notice.is-error { border-color: #efc5c5; background: #fff4f4; color: #8a3030; }
+@media (prefers-reduced-motion: reduce) { .app-notice { transition: none; } }
