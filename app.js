@@ -693,40 +693,106 @@ function pageHeader(id) {
 }
 
 function renderHome() {
+  const saved = data.testResult;
+  const routeItems = Array.isArray(data.route) ? data.route : [];
+  const completed = routeItems.filter(item => item.done).length;
+  const achievements = Array.isArray(data.achievements) ? data.achievements.length : 0;
+  const projects = Array.isArray(data.projects) ? data.projects.length : 0;
   app.innerHTML = `
-    <section class="hero">
-      <div class="hero-content">
-        <span class="eyebrow">ПРОФЕССИИ · ОБУЧЕНИЕ · ПРАКТИКА</span>
-        <h1>Изучай профессии.<br><span>Планируй свой следующий шаг.</span></h1>
-        <p>Знакомься с профессиями, пробуй практические задания и собирай проекты и достижения в личном портфолио.</p>
-        <button class="primary-button" data-page="orientation">Пройти профориентацию</button>
+    <section class="home-hero">
+      <div class="home-hero-copy">
+        <p class="home-kicker">Для учеников 7–11 классов</p>
+        <h1>Пока выбираешь,<br><em>что делать дальше,</em><br>можно уже пробовать.</h1>
+        <p class="home-lead">Проверь, какие занятия тебе интересны, загляни в работу разных специалистов и сохрани то, что получилось. Здесь можно начать без готового плана.</p>
+        <div class="home-actions">
+          <button class="primary-button" data-page="orientation">${saved ? "Посмотреть результат диагностики" : "Начать с диагностики"}</button>
+          <button class="text-button" data-page="professions">Сначала посмотреть профессии <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="home-note">15 вопросов · около 5 минут · результат можно пересмотреть позже</p>
       </div>
-      <aside class="hero-summary" aria-label="О платформе">
-        <span class="hero-summary-label">ЧТО ЕСТЬ НА ПЛАТФОРМЕ</span>
-        <strong>8 разделов</strong>
-        <span>От первого теста и практики до портфолио и выбора учебного заведения.</span>
-        <div class="hero-summary-rule"></div>
-        <span class="hero-summary-foot">Тесты · Проекты · Обучение</span>
+      <aside class="home-snapshot" aria-label="Твой прогресс на платформе">
+        <div class="snapshot-top"><span>МОЯ РАБОЧАЯ ЗАПИСЬ</span><span class="snapshot-dot">●</span></div>
+        <div class="snapshot-title">Что уже собрано</div>
+        <div class="snapshot-stat"><strong>${projects}</strong><span>проектов</span></div>
+        <div class="snapshot-stat"><strong>${achievements}</strong><span>достижений</span></div>
+        <div class="snapshot-stat"><strong>${completed}/${routeItems.length}</strong><span>шагов маршрута выполнено</span></div>
+        <button class="snapshot-link" data-page="portfolio">Открыть портфолио <span aria-hidden="true">↗</span></button>
+        <p class="snapshot-foot">Данные сохраняются в этом браузере.</p>
       </aside>
     </section>
-    <section class="home-section">
-      <div class="section-heading">
-        <span class="eyebrow">РАЗДЕЛЫ ПЛАТФОРМЫ</span>
-        <h2>Выбери, с чего начать</h2>
-        <p>Каждый раздел решает свою задачу — от изучения профессий до ведения портфолио.</p>
+    <section class="home-path" aria-labelledby="path-title">
+      <div class="home-section-intro">
+        <p class="home-kicker">С ЧЕГО МОЖНО НАЧАТЬ</p>
+        <h2 id="path-title">Не обязательно решать всё сразу</h2>
+        <p>Выбери задачу, которая сейчас ближе. Остальные разделы пригодятся позже.</p>
       </div>
-      <div class="feature-grid">
-        ${Object.entries(pages).map(([id, page], index) => `
-          <button class="feature-card" data-page="${id}">
-            <span class="feature-number">${String(index + 1).padStart(2, "0")}</span>
-            <span class="feature-index">${String(index + 1).padStart(2, "0")}</span>
-            <strong>${page.title}</strong>
-            <span>${page.description}</span>
-          </button>`).join("")}
+      <article class="path-row path-row-main">
+        <div class="path-copy">
+          <span class="path-label">01 / ИНТЕРЕСЫ И ПРОФЕССИИ</span>
+          <h3>Понять, какие направления стоит изучить</h3>
+          <p>Ответь на вопросы о том, что тебе нравится делать и как ты предпочитаешь решать задачи. Затем сравни несколько профессий — не по красивому названию, а по ежедневным рабочим делам.</p>
+          <button class="inline-link" data-page="orientation">Пройти диагностику <span aria-hidden="true">→</span></button>
+          <button class="inline-link" data-page="professions">Открыть каталог профессий <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="path-example quiz-example">
+          <div class="example-caption">ФРАГМЕНТ ВОПРОСА</div>
+          <p class="example-question">Какую задачу ты скорее выберешь?</p>
+          <div class="example-choice"><span class="choice-mark">A</span> Разобраться, почему устройство работает неправильно</div>
+          <div class="example-choice"><span class="choice-mark">B</span> Придумать, как сделать сервис удобнее</div>
+          <div class="example-choice"><span class="choice-mark">C</span> Найти закономерность в данных</div>
+          <p class="example-foot">В диагностике 15 вопросов. Это ориентир для поиска, а не тест на способности.</p>
+        </div>
+      </article>
+      <article class="path-row">
+        <div class="path-copy">
+          <span class="path-label">02 / ПРАКТИКА</span>
+          <h3>Проверить интерес на настоящей задаче</h3>
+          <p>Выбери небольшое задание, попробуй выполнить его и сохрани результат. Можно добавить описание проекта, ссылку или файл.</p>
+          <button class="inline-link" data-page="practice">Перейти к заданиям и проектам <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="path-example project-example">
+          <div class="example-caption">КАК МОЖЕТ ВЫГЛЯДЕТЬ ПРОЕКТ</div>
+          <div class="project-sheet">
+            <div class="project-sheet-top"><span>ПРАКТИЧЕСКАЯ РАБОТА</span><span>ПРИМЕР</span></div>
+            <h4>Умный список дел</h4>
+            <p>Небольшой интерфейс, который сортирует задачи по сроку и важности.</p>
+            <div class="project-tags"><span>JavaScript</span><span>Интерфейс</span></div>
+            <div class="project-sheet-bottom">Описание · ссылка · дата выполнения</div>
+          </div>
+        </div>
+      </article>
+      <article class="path-row path-row-last">
+        <div class="path-copy">
+          <span class="path-label">03 / ПЛАН И ПОСТУПЛЕНИЕ</span>
+          <h3>Собрать результаты в одном месте</h3>
+          <p>Добавляй проекты, олимпиады и сертификаты в портфолио. Отдельно записывай учебные заведения, требования и шаги, которые нужно проверить.</p>
+          <button class="inline-link" data-page="portfolio">Заполнить портфолио <span aria-hidden="true">→</span></button>
+          <button class="inline-link" data-page="route">Составить свой маршрут <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="path-example portfolio-example">
+          <div class="example-caption">ПРИМЕР ЗАПИСИ В ПОРТФОЛИО</div>
+          <div class="achievement-paper">
+            <div class="achievement-mark">ДОСТИЖЕНИЕ</div>
+            <h4>Олимпиада по информатике</h4>
+            <p>Школьный этап · 2026</p>
+            <div class="achievement-result"><strong>Участник</strong><span>Сертификат можно приложить</span></div>
+          </div>
+        </div>
+      </article>
+    </section>
+    <section class="home-tools">
+      <div>
+        <p class="home-kicker">КОГДА ПОНАДОБИТСЯ</p>
+        <h2>Остальные инструменты</h2>
+        <p>Их не нужно проходить по порядку. Возвращайся к ним, когда появится конкретный вопрос.</p>
+      </div>
+      <div class="tool-links">
+        <button data-page="education"><span>Образование</span><small>Курсы и учебные программы</small><b aria-hidden="true">↗</b></button>
+        <button data-page="opportunities"><span>Возможности</span><small>Олимпиады, конкурсы и события</small><b aria-hidden="true">↗</b></button>
+        <button data-page="admission"><span>Поступление</span><small>Учебные заведения и требования</small><b aria-hidden="true">↗</b></button>
       </div>
     </section>`;
 }
-
 function renderOrientation() {
   const result = data.testResult;
   const hasNewResult = result && result.version === 2;
