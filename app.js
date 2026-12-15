@@ -699,103 +699,106 @@ function pageHeader(id) {
 }
 
 function renderHome() {
-  const saved = data.testResult;
+  const hasDiagnostic = Boolean(data.testResult);
   const routeItems = Array.isArray(data.route) ? data.route : [];
   const completed = routeItems.filter(item => item.done).length;
   const achievements = Array.isArray(data.achievements) ? data.achievements.length : 0;
   const projects = Array.isArray(data.projects) ? data.projects.length : 0;
+
   app.innerHTML = `
-    <section class="home-hero">
+    <section class="home-hero" aria-labelledby="home-title">
       <div class="home-hero-copy">
         <p class="home-kicker">Для учеников 7–11 классов</p>
-        <h1>Пока выбираешь,<br><em>что делать дальше,</em><br>можно уже пробовать.</h1>
-        <p class="home-lead">Проверь, какие занятия тебе интересны, загляни в работу разных специалистов и сохрани то, что получилось. Здесь можно начать без готового плана.</p>
+        <h1 id="home-title">Пока не решил, кем стать? <em>Начни с того, что тебе интересно.</em></h1>
+        <p class="home-lead">Пройди диагностику интересов, посмотри, чем занимаются специалисты, попробуй практические задания и сохрани результаты в портфолио.</p>
         <div class="home-actions">
-          <button class="primary-button" data-page="orientation">${saved ? "Посмотреть результат диагностики" : "Начать с диагностики"}</button>
-          <button class="text-button" data-page="professions">Сначала посмотреть профессии <span aria-hidden="true">→</span></button>
+          <button class="primary-button" data-page="orientation">${hasDiagnostic ? "Открыть результат диагностики" : "Пройти диагностику"}</button>
+          <button class="text-button" data-page="professions">Посмотреть профессии <span aria-hidden="true">→</span></button>
         </div>
-        <p class="home-note">15 вопросов · около 5 минут · результат можно пересмотреть позже</p>
+        <p class="home-note">15 вопросов · около 5 минут · без оценки и правильных ответов</p>
       </div>
-      <aside class="home-snapshot" aria-label="Твой прогресс на платформе">
-        <div class="snapshot-top"><span>МОЯ РАБОЧАЯ ЗАПИСЬ</span><span class="snapshot-dot">●</span></div>
-        <div class="snapshot-title">Что уже собрано</div>
-        <div class="snapshot-stat"><strong>${projects}</strong><span>проектов</span></div>
-        <div class="snapshot-stat"><strong>${achievements}</strong><span>достижений</span></div>
-        <div class="snapshot-stat"><strong>${completed}/${routeItems.length}</strong><span>шагов маршрута выполнено</span></div>
-        <button class="snapshot-link" data-page="portfolio">Открыть портфолио <span aria-hidden="true">↗</span></button>
-        <p class="snapshot-foot">Данные сохраняются в этом браузере.</p>
+      <aside class="home-record" aria-label="Твои записи на платформе">
+        <div class="home-record-head"><span>ТВОИ ЗАПИСИ</span><span class="home-record-state">${hasDiagnostic ? "Диагностика пройдена" : "Можно начать"}</span></div>
+        <h2>Что уже сохранено</h2>
+        <div class="home-record-grid">
+          <div><strong>${projects}</strong><span>проектов</span></div>
+          <div><strong>${achievements}</strong><span>достижений</span></div>
+        </div>
+        <div class="home-route-progress">
+          <div class="home-route-label"><span>Шаги маршрута</span><strong>${completed} из ${routeItems.length}</strong></div>
+          <div class="home-route-track" role="progressbar" aria-label="Выполненные шаги маршрута" aria-valuemin="0" aria-valuemax="${Math.max(routeItems.length, 1)}" aria-valuenow="${completed}"><span style="width:${routeItems.length ? Math.round(completed / routeItems.length * 100) : 0}%"></span></div>
+        </div>
+        <button class="home-record-link" data-page="portfolio">Открыть портфолио <span aria-hidden="true">↗</span></button>
+        <p>Записи хранятся в этом браузере на твоём устройстве.</p>
       </aside>
     </section>
-    <section class="home-path" aria-labelledby="path-title">
-      <div class="home-section-intro">
-        <p class="home-kicker">С ЧЕГО МОЖНО НАЧАТЬ</p>
-        <h2 id="path-title">Не обязательно решать всё сразу</h2>
-        <p>Выбери задачу, которая сейчас ближе. Остальные разделы пригодятся позже.</p>
+    <section class="home-start" aria-labelledby="home-start-title">
+      <div class="home-section-heading">
+        <p class="home-kicker">С ЧЕГО НАЧАТЬ</p>
+        <h2 id="home-start-title">Выбери задачу на сейчас</h2>
+        <p>Необязательно изучать всё сразу. Начни с одного шага — к остальным разделам можно вернуться позже.</p>
       </div>
-      <article class="path-row path-row-main">
-        <div class="path-copy">
-          <span class="path-label">01 / ИНТЕРЕСЫ И ПРОФЕССИИ</span>
-          <h3>Понять, какие направления стоит изучить</h3>
-          <p>Ответь на вопросы о том, что тебе нравится делать и как ты предпочитаешь решать задачи. Затем сравни несколько профессий — не по красивому названию, а по ежедневным рабочим делам.</p>
-          <button class="inline-link" data-page="orientation">Пройти диагностику <span aria-hidden="true">→</span></button>
-          <button class="inline-link" data-page="professions">Открыть каталог профессий <span aria-hidden="true">→</span></button>
-        </div>
-        <div class="path-example quiz-example">
-          <div class="example-caption">ФРАГМЕНТ ВОПРОСА</div>
-          <p class="example-question">Какую задачу ты скорее выберешь?</p>
-          <div class="example-choice"><span class="choice-mark">A</span> Разобраться, почему устройство работает неправильно</div>
-          <div class="example-choice"><span class="choice-mark">B</span> Придумать, как сделать сервис удобнее</div>
-          <div class="example-choice"><span class="choice-mark">C</span> Найти закономерность в данных</div>
-          <p class="example-foot">В диагностике 15 вопросов. Это ориентир для поиска, а не тест на способности.</p>
-        </div>
-      </article>
-      <article class="path-row">
-        <div class="path-copy">
-          <span class="path-label">02 / ПРАКТИКА</span>
-          <h3>Проверить интерес на настоящей задаче</h3>
-          <p>Выбери небольшое задание, попробуй выполнить его и сохрани результат. Можно добавить описание проекта, ссылку или файл.</p>
-          <button class="inline-link" data-page="practice">Перейти к заданиям и проектам <span aria-hidden="true">→</span></button>
-        </div>
-        <div class="path-example project-example">
-          <div class="example-caption">КАК МОЖЕТ ВЫГЛЯДЕТЬ ПРОЕКТ</div>
-          <div class="project-sheet">
-            <div class="project-sheet-top"><span>ПРАКТИЧЕСКАЯ РАБОТА</span><span>ПРИМЕР</span></div>
-            <h4>Умный список дел</h4>
-            <p>Небольшой интерфейс, который сортирует задачи по сроку и важности.</p>
-            <div class="project-tags"><span>JavaScript</span><span>Интерфейс</span></div>
-            <div class="project-sheet-bottom">Описание · ссылка · дата выполнения</div>
+      <article class="home-interest">
+        <div class="home-interest-copy">
+          <span class="home-overline">ИНТЕРЕСЫ И ПРОФЕССИИ</span>
+          <h3>Разобраться, что тебе подходит</h3>
+          <p>В диагностике 15 вопросов о занятиях, решении задач и предпочтениях в работе. В результате будут три направления, которые чаще встречались в твоих ответах. Это подсказка для поиска, а не окончательный выбор профессии.</p>
+          <div class="home-links">
+            <button class="inline-link" data-page="orientation">Начать диагностику <span aria-hidden="true">→</span></button>
+            <button class="inline-link" data-page="professions">Сравнить профессии <span aria-hidden="true">→</span></button>
           </div>
         </div>
-      </article>
-      <article class="path-row path-row-last">
-        <div class="path-copy">
-          <span class="path-label">03 / ПЛАН И ПОСТУПЛЕНИЕ</span>
-          <h3>Собрать результаты в одном месте</h3>
-          <p>Добавляй проекты, олимпиады и сертификаты в портфолио. Отдельно записывай учебные заведения, требования и шаги, которые нужно проверить.</p>
-          <button class="inline-link" data-page="portfolio">Заполнить портфолио <span aria-hidden="true">→</span></button>
-          <button class="inline-link" data-page="route">Составить свой маршрут <span aria-hidden="true">→</span></button>
+        <div class="home-question-preview" aria-label="Пример вопроса диагностики">
+          <div class="home-preview-top"><span>ПРИМЕР ВОПРОСА</span><span>01 / 15</span></div>
+          <h4>Какую задачу ты бы выбрал?</h4>
+          <div class="home-answer"><b>А</b><span>Разобраться, почему устройство работает неправильно</span></div>
+          <div class="home-answer"><b>Б</b><span>Придумать, как сделать сервис удобнее</span></div>
+          <div class="home-answer"><b>В</b><span>Найти закономерность в данных</span></div>
+          <p>В тесте нет правильного варианта. Выбирай то, что действительно тебе ближе.</p>
         </div>
-        <div class="path-example portfolio-example">
-          <div class="example-caption">ПРИМЕР ЗАПИСИ В ПОРТФОЛИО</div>
-          <div class="achievement-paper">
-            <div class="achievement-mark">ДОСТИЖЕНИЕ</div>
-            <h4>Олимпиада по информатике</h4>
-            <p>Школьный этап · 2026</p>
-            <div class="achievement-result"><strong>Участник</strong><span>Сертификат можно приложить</span></div>
+      </article>
+      <article class="home-practice">
+        <div class="home-practice-copy">
+          <span class="home-overline">ПРАКТИКА</span>
+          <h3>Проверить интерес на небольшом проекте</h3>
+          <p>Выбери задание, попробуй выполнить его и сохрани результат. Так проще понять, нравится ли тебе сама работа, а не только название профессии.</p>
+          <button class="inline-link" data-page="practice">Посмотреть задания <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="home-project-preview">
+          <div class="home-project-meta"><span>ПРИМЕР УЧЕБНОГО ПРОЕКТА</span><span>WEB</span></div>
+          <h4>Умный список дел</h4>
+          <p>Страница, которая сортирует задачи по сроку и важности.</p>
+          <div class="home-project-bottom"><span>JavaScript</span><span>Интерфейс</span><span>Логика</span></div>
+        </div>
+      </article>
+      <article class="home-portfolio">
+        <div class="home-portfolio-copy">
+          <span class="home-overline">ПОРТФОЛИО И ПОСТУПЛЕНИЕ</span>
+          <h3>Сохранять результаты по мере работы</h3>
+          <p>Добавляй проекты, олимпиады и сертификаты. Записывай учебные заведения и требования, которые нужно проверить. В маршруте отмечай уже выполненные шаги.</p>
+          <div class="home-links">
+            <button class="inline-link" data-page="portfolio">Перейти в портфолио <span aria-hidden="true">→</span></button>
+            <button class="inline-link" data-page="route">Открыть маршрут <span aria-hidden="true">→</span></button>
           </div>
+        </div>
+        <div class="home-achievement-preview">
+          <div class="home-achievement-stamp">ЗАПИСЬ В ПОРТФОЛИО</div>
+          <h4>Олимпиада по информатике</h4>
+          <p>Школьный этап · 2026</p>
+          <div class="home-achievement-detail"><strong>Результат: участник</strong><span>Можно приложить сертификат</span></div>
         </div>
       </article>
     </section>
-    <section class="home-tools">
-      <div>
-        <p class="home-kicker">КОГДА ПОНАДОБИТСЯ</p>
-        <h2>Остальные инструменты</h2>
-        <p>Их не нужно проходить по порядку. Возвращайся к ним, когда появится конкретный вопрос.</p>
+    <section class="home-more" aria-labelledby="home-more-title">
+      <div class="home-more-intro">
+        <p class="home-kicker">ДРУГИЕ РАЗДЕЛЫ</p>
+        <h2 id="home-more-title">Когда понадобится следующий шаг</h2>
+        <p>Подбери обучение, найди конкурс или проверь требования учебного заведения.</p>
       </div>
-      <div class="tool-links">
+      <div class="home-more-links">
         <button data-page="education"><span>Образование</span><small>Курсы и учебные программы</small><b aria-hidden="true">↗</b></button>
         <button data-page="opportunities"><span>Возможности</span><small>Олимпиады, конкурсы и события</small><b aria-hidden="true">↗</b></button>
-        <button data-page="admission"><span>Поступление</span><small>Учебные заведения и требования</small><b aria-hidden="true">↗</b></button>
+        <button data-page="admission"><span>Поступление</span><small>Учебные заведения и условия приёма</small><b aria-hidden="true">↗</b></button>
       </div>
     </section>`;
 }
