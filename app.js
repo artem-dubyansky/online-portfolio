@@ -1826,10 +1826,40 @@ const admissionYearSources = [
   "https://ege.hse.ru/rating/2025/102338975/all/"
 ];
 const admissionInstitutionCatalog = [
-  { id: "mipt", name: "Московский физико-технический институт (МФТИ)", city: "Долгопрудный", budgetAverage: 97.6, paidAverage: 90.9 },
-  { id: "bmstu", name: "МГТУ им. Н. Э. Баумана", city: "Москва", budgetAverage: 84.1, paidAverage: 73.1 },
-  { id: "msu", name: "МГУ им. М. В. Ломоносова", city: "Москва", budgetAverage: 88.6, paidAverage: 75.5 },
-  { id: "mai", name: "Московский авиационный институт (МАИ)", city: "Москва", budgetAverage: 79.8, paidAverage: 66.1 }
+  { id: "mipt", name: "Московский физико-технический институт (МФТИ)", city: "Долгопрудный", budgetAverage: 97.6, paidAverage: 90.9, budgetEnrolled: 1092, paidEnrolled: 143 },
+  { id: "bmstu", name: "МГТУ им. Н. Э. Баумана", city: "Москва", budgetAverage: 84.1, paidAverage: 73.1, budgetEnrolled: 3846, paidEnrolled: 1815 },
+  { id: "msu", name: "МГУ им. М. В. Ломоносова", city: "Москва", budgetAverage: 88.6, paidAverage: 75.5, budgetEnrolled: 4019, paidEnrolled: 2635 },
+  { id: "mai", name: "Московский авиационный институт (МАИ)", city: "Москва", budgetAverage: 79.8, paidAverage: 66.1, budgetEnrolled: 2416, paidEnrolled: 951 },
+  { id: "dubna", name: "Государственный университет «Дубна»", city: "Дубна", budgetAverage: 71.7, paidAverage: 62.5, budgetEnrolled: 305, paidEnrolled: 146 },
+  { id: "prosv", name: "Государственный университет просвещения", city: "Мытищи", budgetAverage: 69.2, paidAverage: 60.0, budgetEnrolled: 543, paidEnrolled: 424 },
+  { id: "mgpu", name: "Московский городской педагогический университет", city: "Москва", budgetAverage: 81.7, paidAverage: 67.6, budgetEnrolled: 1160, paidEnrolled: 699 },
+  { id: "mtuci", name: "Московский технический университет связи и информатики", city: "Москва", budgetAverage: 78.7, paidAverage: 56.4, budgetEnrolled: 886, paidEnrolled: 1508 },
+  { id: "miet", name: "НИУ «МИЭТ»", city: "Зеленоград", budgetAverage: 79.4, paidAverage: 61.1, budgetEnrolled: 922, paidEnrolled: 385 },
+  { id: "mpei", name: "НИУ «МЭИ»", city: "Москва", budgetAverage: 77.4, paidAverage: 62.3, budgetEnrolled: 2141, paidEnrolled: 842 },
+  { id: "mis is", name: "НИТУ «МИСИС»", city: "Москва", budgetAverage: 88.5, paidAverage: 77.2, budgetEnrolled: 765, paidEnrolled: 718 },
+  { id: "mgsu", name: "НИУ МГСУ", city: "Москва", budgetAverage: 76.4, paidAverage: 60.0, budgetEnrolled: 2033, paidEnrolled: 1208 },
+  { id: "moscowpoly", name: "Московский политехнический университет", city: "Москва", budgetAverage: 78.1, paidAverage: 65.6, budgetEnrolled: 2360, paidEnrolled: 1076 },
+  { id: "stankin", name: "МГТУ «СТАНКИН»", city: "Москва", budgetAverage: 74.7, paidAverage: 60.8, budgetEnrolled: 1050, paidEnrolled: 101 },
+  { id: "mirea", name: "МИРЭА — Российский технологический университет", city: "Москва", budgetAverage: 79.6, paidAverage: 62.9, budgetEnrolled: 3221, paidEnrolled: 5030 },
+  { id: "madi", name: "МАДИ", city: "Москва", budgetAverage: 66.2, paidAverage: 54.2, budgetEnrolled: 1010, paidEnrolled: 77 },
+  { id: "rudn", name: "Российский университет дружбы народов (РУДН)", city: "Москва", budgetAverage: 86.9, paidAverage: 64.1, budgetEnrolled: 1541, paidEnrolled: 4722 },
+  { id: "gubkin", name: "РГУ нефти и газа им. И. М. Губкина", city: "Москва", budgetAverage: 79.6, paidAverage: 64.3, budgetEnrolled: 1342, paidEnrolled: 707 },
+  { id: "miit", name: "Российский университет транспорта (МИИТ)", city: "Москва", budgetAverage: 67.0, paidAverage: 58.0, budgetEnrolled: 2213, paidEnrolled: 1921 },
+  { id: "gum", name: "Государственный университет управления", city: "Москва", budgetAverage: 81.6, paidAverage: 63.2, budgetEnrolled: 163, paidEnrolled: 1350 },
+  { id: "vladimir", name: "Владимирский государственный университет", city: "Владимир", budgetAverage: 63.4, paidAverage: 55.7, budgetEnrolled: 1351, paidEnrolled: 482 },
+  { id: "voronezh", name: "Воронежский государственный университет", city: "Воронеж", budgetAverage: 70.4, paidAverage: 61.1, budgetEnrolled: 1583, paidEnrolled: 1890 },
+  { id: "kfu", name: "Казанский (Приволжский) федеральный университет", city: "Казань", budgetAverage: 76.5, paidAverage: 65.8, budgetEnrolled: 3353, paidEnrolled: 2159 },
+  { id: "bfu", name: "Балтийский федеральный университет им. И. Канта", city: "Калининград", budgetAverage: 74.8, paidAverage: 68.5, budgetEnrolled: 1593, paidEnrolled: 616 },
+  { id: "dgtu", name: "Донской государственный технический университет", city: "Ростов-на-Дону", budgetAverage: 66.5, paidAverage: 58.1, budgetEnrolled: 2908, paidEnrolled: 2643 },
+  { id: "dvfu", name: "Дальневосточный федеральный университет", city: "Владивосток", budgetAverage: 71.5, paidAverage: 63.5, budgetEnrolled: 2914, paidEnrolled: 562 }
+];
+
+const admissionOlympiadStats = [
+  { year: 2021, bvi: 7040, budget: 345855, share: 2.0 },
+  { year: 2022, bvi: 7456, budget: 348604, share: 2.1 },
+  { year: 2023, bvi: 7440, budget: 356664, share: 2.1 },
+  { year: 2024, bvi: 8411, budget: 358853, share: 2.3 },
+  { year: 2025, bvi: 9203, budget: 357520, share: 2.6 }
 ];
 
 function renderAdmission() {
@@ -1876,6 +1906,14 @@ function renderAdmission() {
       '<div class="admission-source-links">' + admissionYearSources.map((url, index) => '<a href="' + url + '" target="_blank" rel="noopener noreferrer">Таблица ВШЭ за ' + years[index] + ' год ↗</a>').join("") + '</div>' +
     '</section>' +
 
+    '<section class="admission-section" aria-labelledby="admission-olympiad-title">' +
+      '<div class="admission-section-heading"><div><p class="eyebrow">ОЛИМПИАДЫ · БВИ</p><h2 id="admission-olympiad-title">Как олимпиадники влияют на набор</h2></div><p>Доля зачисленных без вступительных испытаний в бюджетном наборе по мониторингу НИУ ВШЭ.</p></div>' +
+      '<div class="admission-table-wrap"><table class="admission-table"><thead><tr><th>Год</th><th>Зачислено БВИ</th><th>Весь бюджетный набор</th><th>Доля БВИ</th></tr></thead><tbody>' + admissionOlympiadStats.map(row => '<tr><td>' + row.year + '</td><td>' + row.bvi.toLocaleString("ru-RU") + '</td><td>' + row.budget.toLocaleString("ru-RU") + '</td><td><strong>' + row.share.toFixed(1).replace(".", ",") + '%</strong></td></tr>').join("") + '</tbody></table></div>' +
+      '<p class="admission-source-note">Это доля БВИ в выборке мониторинга ВШЭ, а не доля олимпиадников среди всех подавших заявления и не вероятность поступления конкретного абитуриента. В 2025 году в этой выборке БВИ составили 9 203 человека из 357 520 зачисленных на бюджет — около 2,6%. Показатель не означает, что в каждом вузе или на каждой программе доля такая же.</p>' +
+      '<p class="admission-source-note">Победители и призёры могут получить БВИ или 100 баллов по профильному ЕГЭ — это зависит от олимпиады, профиля программы и правил конкретного вуза. Поэтому сравнить «500 баллов ЕГЭ» с «олимпиадником» одним общим процентом нельзя. Для точного разбора нужны конкретный вуз, направление, олимпиада, льгота и число мест.</p>' +
+      '<div class="admission-source-links"><a href="https://www.hse.ru/ege2025/" target="_blank" rel="noopener noreferrer">Отчёт ВШЭ: таблица 4, динамика БВИ ↗</a><a href="https://base.garant.ru/411022200/53f89421bbdaf741eb2d1ecc4ddb4c33/" target="_blank" rel="noopener noreferrer">Порядок приёма: как вузы устанавливают олимпиадные льготы ↗</a></div>' +
+    '</section>' +
+
     '<section class="admission-section admission-calculator" aria-labelledby="admission-calc-title">' +
       '<div class="admission-section-heading"><div><p class="eyebrow">РАСЧЁТ</p><h2 id="admission-calc-title">Калькулятор баллов</h2></div><p>Введи все результаты ЕГЭ, требуемые выбранной программой, и баллы за индивидуальные достижения, если вуз их начисляет.</p></div>' +
       '<div class="admission-calc-grid"><div class="form-card">' +
@@ -1886,10 +1924,10 @@ function renderAdmission() {
           '<div class="form-group"><label for="admission-ege-4">ЕГЭ · предмет 4 (если нужен)</label><input id="admission-ege-4" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="0–100"></div>' +
         '</div>' +
         '<div class="form-group"><label for="admission-achievements">Индивидуальные достижения</label><input id="admission-achievements" type="number" min="0" max="10" step="1" value="0" inputmode="numeric"><small>Укажи баллы, которые конкретный вуз действительно начисляет за твои достижения. Максимум и правила зависят от вуза.</small></div>' +
-        '<div class="form-group admission-target-field"><label for="admission-target">Выбери вуз для базового сравнения</label><select id="admission-target"><option value="">Выбери вуз или свою программу</option></select><small>Сразу сравним средний балл ЕГЭ с опубликованными данными вуза. Для точного сравнения по специальности можно дополнительно заполнить «Мой список».</small></div>' +
+        '<div class="form-group admission-target-field"><label for="admission-target">Выбери вуз для базового сравнения</label><select id="admission-target"><option value="">Выбери вуз или свою программу</option></select><small>Покажем средний балл зачисленных и разницу с твоим результатом. Процент вероятности не рассчитывается: средний балл вуза не равен проходному баллу программы.</small></div>' +
         '<button class="primary-button" id="admission-calculate" type="button">Посчитать сумму</button>' +
         '<div class="admission-calc-result" id="admission-calc-result" aria-live="polite">Введи баллы по предметам и нажми «Посчитать сумму».</div>' +
-      '</div><aside class="admission-calc-aside"><h3>Как читать результат</h3><p>Сумма баллов — это сумма введённых экзаменов и подтверждённых индивидуальных достижений. Состав экзаменов и правила начисления дополнительных баллов проверяй для конкретной программы.</p><p>Сравнение с прошлым проходным баллом показывает только разницу с результатом прошлой кампании. Оно не гарантирует поступление в следующем году.</p></aside></div>' +
+      '</div><aside class="admission-calc-aside"><h3>Как читать результат</h3><p>Сумма баллов — это сумма введённых экзаменов и подтверждённых индивидуальных достижений. Состав экзаменов и правила начисления дополнительных баллов проверяй для конкретной программы.</p><p>Сравнение с прошлым проходным баллом показывает только разницу с результатом прошлой кампании. Это не вероятность поступления.</p></aside></div>' +
     '</section>' +
 
     '<section class="admission-section" aria-labelledby="admission-add-title">' +
@@ -1939,7 +1977,7 @@ function renderAdmission() {
        (item.scoreKind === "ege-total" && Number.isFinite(Number(item.score)) && item.score !== ""))
     );
     targetSelect.innerHTML = '<option value="">Выбери вуз или программу</option>' +
-      '<optgroup label="Московские вузы">' +
+      '<optgroup label="Вузы из мониторинга ВШЭ за 2025 год">' +
       admissionInstitutionCatalog.map(item => '<option value="catalog:' + item.id + '">' +
         escapeHTML(item.name + " · " + item.city) +
       '</option>').join("") +
@@ -2045,25 +2083,23 @@ function renderAdmission() {
     const catalogTarget = admissionInstitutionCatalog.find(item => item.id === catalogId);
     let result = '<strong>Сумма: ' + total.toLocaleString("ru-RU") + ' баллов</strong><p>ЕГЭ: ' + examTotal.toLocaleString("ru-RU") + ' · индивидуальные достижения: ' + achievements.toLocaleString("ru-RU") + '.</p>';
 
-    const formatAverage = (label, benchmark) => {
+    const formatAverage = (label, benchmark, enrolled) => {
       if (!Number.isFinite(Number(benchmark)) || Number(benchmark) <= 0) {
         return '<div class="admission-match-row"><div class="admission-match-heading"><strong>' + label + '</strong><span>Нет опубликованного показателя</span></div></div>';
       }
       const reference = Number(benchmark);
-      const ratio = average / reference * 100;
-      const width = Math.max(0, Math.min(100, ratio));
       const difference = average - reference;
-      return '<div class="admission-match-row"><div class="admission-match-heading"><strong>' + label + '</strong><strong>' + ratio.toFixed(1).replace(".", ",") + '%</strong></div>' +
-        '<div class="admission-match-track"><span style="width:' + width.toFixed(1) + '%"></span></div>' +
-        '<p>Твой средний балл: ' + average.toFixed(1).replace(".", ",") + ' · средний балл зачисленных: ' + reference.toFixed(1).replace(".", ",") +
-        ' · ' + (difference >= 0 ? 'выше на ' : 'ниже на ') + Math.abs(difference).toFixed(1).replace(".", ",") + ' балла за предмет.</p></div>';
+      return '<div class="admission-match-row"><div class="admission-match-heading"><strong>' + label + '</strong><strong>Средний балл: ' + reference.toFixed(1).replace(".", ",") + '</strong></div>' +
+        '<p>Твой средний балл: ' + average.toFixed(1).replace(".", ",") + ' · ' +
+        (difference >= 0 ? 'выше среднего на ' : 'ниже среднего на ') + Math.abs(difference).toFixed(1).replace(".", ",") + ' балла за предмет.' +
+        (enrolled ? ' В мониторинге зачислено: ' + Number(enrolled).toLocaleString("ru-RU") + ' человек.' : '') + '</p></div>';
     };
 
     if (catalogTarget) {
       result += '<div class="admission-target-result"><h3>' + escapeHTML(catalogTarget.name) + '</h3><p>' + escapeHTML(catalogTarget.city) + ' · ориентиры по итогам приёма 2025 года</p>' +
-        formatAverage("Бюджет · сравнение со средним баллом ЕГЭ", catalogTarget.budgetAverage) +
-        formatAverage("Платное обучение · сравнение со средним баллом ЕГЭ", catalogTarget.paidAverage) +
-        '<p class="admission-source-note">Это сравнение твоего среднего балла ЕГЭ со средним баллом зачисленных в вуз в целом по всем направлениям. Индивидуальные достижения в этом сравнении не учитываются. Это не проходной балл и не вероятность поступления: на конкретной специальности показатели могут сильно отличаться.</p>' +
+        formatAverage("Бюджет · средний балл ЕГЭ зачисленных", catalogTarget.budgetAverage, catalogTarget.budgetEnrolled) +
+        formatAverage("Платное обучение · средний балл ЕГЭ зачисленных", catalogTarget.paidAverage, catalogTarget.paidEnrolled) +
+        '<p class="admission-source-note">Это сравнение твоего среднего балла ЕГЭ со средним баллом зачисленных в вуз в целом по всем направлениям. Индивидуальные достижения не учитываются. Здесь намеренно нет процента: по среднему баллу вуза нельзя достоверно вычислить вероятность поступления на конкретную программу.</p>' +
         '<a href="https://ege.hse.ru/rating/2025/102338975/all/" target="_blank" rel="noopener noreferrer">Источник: мониторинг качества приёма НИУ ВШЭ за 2025 год ↗</a>' +
         '<p><a href="#admission-add-title">Хочешь точнее? Добавь направление в «Мой список» и сравни сумму с проходными баллами отдельно на бюджет и платное обучение ↓</a></p></div>';
     } else if (target) {
@@ -2072,17 +2108,14 @@ function renderAdmission() {
           return '<div class="admission-match-row"><div class="admission-match-heading"><strong>' + label + '</strong><span>Нет подтверждённого ориентира</span></div></div>';
         }
         const required = Number(cutoff);
-        const ratio = total / required * 100;
-        const width = Math.max(0, Math.min(100, ratio));
         const difference = total - required;
-        return '<div class="admission-match-row"><div class="admission-match-heading"><strong>' + label + '</strong><strong>' + ratio.toFixed(1).replace(".", ",") + '%</strong></div>' +
-          '<div class="admission-match-track"><span style="width:' + width.toFixed(1) + '%"></span></div>' +
-          '<p>' + (difference >= 0 ? 'Текущий результат выше ориентира на ' + difference.toLocaleString("ru-RU") : 'До ориентира не хватает ' + Math.abs(difference).toLocaleString("ru-RU")) + ' баллов · прошлый проходной: ' + required.toLocaleString("ru-RU") + '.</p></div>';
+        return '<div class="admission-match-row"><div class="admission-match-heading"><strong>' + label + '</strong><strong>Проходной балл: ' + required.toLocaleString("ru-RU") + '</strong></div>' +
+          '<p>' + (difference >= 0 ? 'Текущий результат выше прошлогоднего ориентира на ' + difference.toLocaleString("ru-RU") : 'До прошлогоднего ориентира не хватает ' + Math.abs(difference).toLocaleString("ru-RU")) + ' баллов. Это сравнение с прошлым набором, а не прогноз.</p></div>';
       };
       result += '<div class="admission-target-result"><h3>' + escapeHTML(target.name) + '</h3><p>' + escapeHTML(target.program || "") + ' · ' + escapeHTML(target.year || "") + '</p>' +
         formatCutoff("Соответствие проходному баллу на бюджет", target.budgetCutoff || (target.form === "Бюджет" ? target.score : "")) +
         formatCutoff("Соответствие проходному баллу на платное", target.paidCutoff || (target.form === "Платное" ? target.score : "")) +
-        '<p class="admission-source-note">Здесь показано отношение твоей суммы к проходному баллу последнего зачисленного в указанном году. Это не вероятность поступления.</p>' +
+        '<p class="admission-source-note">Здесь показана разница между твоей суммой и баллом последнего зачисленного в указанном году. Процент вероятности не рассчитывается.</p>' +
         (target.source && validHttpUrl(target.source) ? '<a href="' + escapeHTML(target.source) + '" target="_blank" rel="noopener noreferrer">Официальный источник данных ↗</a>' : '') +
         '</div>';
     } else {
