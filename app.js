@@ -1825,6 +1825,13 @@ const admissionYearSources = [
   "https://ege.hse.ru/rating/2024/98607722/all/",
   "https://ege.hse.ru/rating/2025/102338975/all/"
 ];
+const admissionInstitutionCatalog = [
+  { id: "mipt", name: "Московский физико-технический институт (МФТИ)", city: "Долгопрудный" },
+  { id: "bmstu", name: "МГТУ им. Н. Э. Баумана", city: "Москва" },
+  { id: "msu", name: "МГУ им. М. В. Ломоносова", city: "Москва" },
+  { id: "mai", name: "Московский авиационный институт (МАИ)", city: "Москва" }
+];
+
 function renderAdmission() {
   const key = "navigator_universities_v1";
   let universities = readStorage(key, []);
@@ -1931,10 +1938,16 @@ function renderAdmission() {
        (Number.isFinite(Number(item.paidCutoff)) && item.paidCutoff !== "") ||
        (item.scoreKind === "ege-total" && Number.isFinite(Number(item.score)) && item.score !== ""))
     );
-    targetSelect.innerHTML = '<option value="">Выбери вуз и направление из моего списка</option>' +
-      targetOptions.map(item => '<option value="' + escapeHTML(item.id) + '">' +
-        escapeHTML(item.name + " — " + (item.program || "программа не указана") + " · " + item.year) +
-      '</option>').join("");
+    targetSelect.innerHTML = '<option value="">Выбери вуз или программу</option>' +
+      '<optgroup label="Московские вузы">' +
+      admissionInstitutionCatalog.map(item => '<option value="catalog:' + item.id + '">' +
+        escapeHTML(item.name + " · " + item.city) +
+      '</option>').join("") +
+      '</optgroup>' +
+      (targetOptions.length ? '<optgroup label="Мои программы">' +
+        targetOptions.map(item => '<option value="' + escapeHTML(item.id) + '">' +
+          escapeHTML(item.name + " — " + (item.program || "программа не указана") + " · " + item.year) +
+        '</option>').join("") + '</optgroup>' : '');
 
     const comparable = universities.filter(item => item && typeof item === "object" && item.program);
     comparisonRoot.innerHTML = comparable.length
@@ -2048,7 +2061,16 @@ function renderAdmission() {
         (target.source && validHttpUrl(target.source) ? '<a href="' + escapeHTML(target.source) + '" target="_blank" rel="noopener noreferrer">Официальный источник данных ↗</a>' : '') +
         '</div>';
     } else {
-      result += '<p>Выбери вуз и направление из списка, чтобы сравнить результат отдельно с бюджетом и платным обучением. Если нужной программы нет, сначала добавь её в «Мой список».</p>';
+      const catalogId = targetId.startsWith("catalog:") ? targetId.slice("catalog:".length) : "";
+      const catalogTarget = admissionInstitutionCatalog.find(item => item.id === catalogId);
+      if (catalogTarget) {
+        result += '<div class="admission-target-result"><h3>' + escapeHTML(catalogTarget.name) + '</h3>' +
+          '<p>' + escapeHTML(catalogTarget.city) + '</p>' +
+          '<p>Вуз добавлен в список выбора. Чтобы сравнить твои баллы с прошлым проходным, добавь в блоке «Мой список» конкретное направление, год приёма и подтверждённые проходные баллы отдельно для бюджета и платного обучения.</p>' +
+          '<p class="admission-source-note">У разных направлений одного вуза разные экзамены и проходные баллы. Поэтому общий балл для всего университета здесь не показывается.</p></div>';
+      } else {
+        result += '<p>Выбери вуз из каталога или сохранённую программу. Для сравнения с проходными баллами добавь конкретное направление и официальный источник в блоке «Мой список».</p>';
+      }
     }
     output.innerHTML = result;
   });
