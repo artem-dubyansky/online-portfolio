@@ -1828,7 +1828,7 @@ const admissionYearSources = [
 const admissionInstitutionCatalog = [
   { id: "mipt", name: "Московский физико-технический институт (МФТИ)", city: "Долгопрудный", budgetAverage: 97.6, paidAverage: 90.9, budgetEnrolled: 1092, paidEnrolled: 143 },
   { id: "bmstu", name: "МГТУ им. Н. Э. Баумана", city: "Москва", budgetAverage: 84.1, paidAverage: 73.1, budgetEnrolled: 3846, paidEnrolled: 1815 },
-  { id: "msu", name: "МГУ им. М. В. Ломоносовa", city: "Москва", budgetAverage: 88.6, paidAverage: 75.5, budgetEnrolled: 4019, paidEnrolled: 2635 },
+  { id: "msu", name: "МГУ им. М. В. Ломоносова", city: "Москва", budgetAverage: 88.6, paidAverage: 75.5, budgetEnrolled: 4019, paidEnrolled: 2635 },
   { id: "mai", name: "Московский авиационный институт (МАИ)", city: "Москва", budgetAverage: 79.8, paidAverage: 66.1, budgetEnrolled: 2416, paidEnrolled: 951 },
   { id: "dubna", name: "Государственный университет «Дубна»", city: "Дубна", budgetAverage: 71.7, paidAverage: 62.5, budgetEnrolled: 305, paidEnrolled: 146 },
   { id: "prosv", name: "Государственный университет просвещения", city: "Мытищи", budgetAverage: 69.2, paidAverage: 60.0, budgetEnrolled: 543, paidEnrolled: 424 },
