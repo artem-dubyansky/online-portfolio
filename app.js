@@ -1802,47 +1802,232 @@ function renderOpportunities() {
   document.getElementById("opp-search").addEventListener("input", draw); draw();
 }
 
+
+const admissionRegionalStats = [
+  { year: 2021, budgetAverage: 80.7, paidAverage: 69.6, budgetEnrolled: 57295, paidEnrolled: 52893 },
+  { year: 2022, budgetAverage: 80.2, paidAverage: 69.5, budgetEnrolled: 56929, paidEnrolled: 55094 },
+  { year: 2023, budgetAverage: 79.5, paidAverage: 69.1, budgetEnrolled: 60480, paidEnrolled: 55425 },
+  { year: 2024, budgetAverage: 80.8, paidAverage: 69.0, budgetEnrolled: 60674, paidEnrolled: 60380 },
+  { year: 2025, budgetAverage: 80.9, paidAverage: 66.9, budgetEnrolled: 60979, paidEnrolled: 69307 }
+];
+
+const admissionUniversityAverages = [
+  { name: "Московский физико-технический институт (МФТИ)", values: [97.1, 97.1, 96.9, 98.1, 97.6] },
+  { name: "МГТУ им. Н. Э. Баумана", values: [82.7, 81.0, 80.3, 84.4, 84.1] },
+  { name: "МГУ им. М. В. Ломоносова", values: [90.2, 88.9, 87.9, 89.4, 88.6] },
+  { name: "Московский авиационный институт (МАИ)", values: [78.5, 77.2, 76.7, 79.9, 79.8] }
+];
+
+const admissionYearSources = [
+  "https://ege.hse.ru/rating/2021/87872953/all/?ptype=0&rlist=&vuz-abiturients-budget-order=ge&vuz-abiturients-budget-val=300",
+  "https://ege.hse.ru/rating/2022/91645021/all/",
+  "https://ege.hse.ru/rating/2023/95405408/all/?ptype=0&rlist=&vuz-abiturients-budget-order=ge&vuz-abiturients-budget-val=100",
+  "https://ege.hse.ru/rating/2024/98607722/all/",
+  "https://ege.hse.ru/rating/2025/102338975/all/"
+];
 function renderAdmission() {
   const key = "navigator_universities_v1";
   let universities = readStorage(key, []);
   if (!Array.isArray(universities)) universities = [];
   const hadLegacyNames = universities.some(item => typeof item === "string");
-  universities = universities.map(item => typeof item === "string" ? { id: createId(), name: item, city: "", country: "", direction: "", level: "Не указан", exams: "", deadline: "", source: "", status: "Интересует" } : item);
-  if (hadLegacyNames) { try { localStorage.setItem(key, JSON.stringify(universities)); } catch { /* Старые названия остаются доступными в памяти текущего сеанса. */ } }
-  app.innerHTML = `<section class="page">${pageHeader("admission")}
-    <div class="notice">Требования, экзамены, сроки и проходные баллы меняются. Вноси их только после проверки официального сайта учебного заведения и указывай год приёма.</div>
-    <div class="form-card"><h2>Добавить учебное заведение</h2>
-      <div class="form-group"><label for="uni-name">Название</label><input id="uni-name" maxlength="150" placeholder="Школа, колледж или университет"></div>
-      <div class="form-group"><label for="uni-city">Город и страна</label><input id="uni-city" maxlength="120"></div>
-      <div class="form-group"><label for="uni-direction">Направление или специальность</label><input id="uni-direction" maxlength="140"></div>
-      <div class="form-group"><label for="uni-level">Уровень образования</label><select id="uni-level"><option>Школа</option><option>Колледж</option><option>Бакалавриат</option><option>Специалитет</option><option>Другое</option></select></div>
-      <div class="form-group"><label for="uni-exams">Экзамены и предметы</label><input id="uni-exams" maxlength="180" placeholder="Заполняй после проверки требований"></div>
-      <div class="form-group"><label for="uni-deadline">Сроки подачи и год приёма</label><input id="uni-deadline" maxlength="120" placeholder="Например: приём 2027, сроки уточнить"></div>
-      <div class="form-group"><label for="uni-source">Официальный сайт / страница приёма</label><input id="uni-source" type="url" maxlength="500" placeholder="https://..."></div>
-      <div class="form-group"><label for="uni-status">Статус</label><select id="uni-status"><option>Интересует</option><option>Изучаю</option><option>Планирую поступать</option></select></div>
-      <button class="primary-button" id="university-add">Сохранить учебное заведение</button></div>
-    <div class="form-card"><h2>Мой список</h2><div id="university-list"></div></div></section>`;
-  const list = document.getElementById("university-list");
-  function save() { try { localStorage.setItem(key, JSON.stringify(universities)); return true; } catch { showNotice("Не удалось сохранить список. Проверь свободное место в браузере."); return false; } }
-  function draw() {
-    list.innerHTML = universities.length ? universities.map(item => `<article class="content-card">
-      <div class="list-row"><h3>${escapeHTML(item.name)}</h3><span class="tag">${escapeHTML(item.status || "Интересует")}</span></div>
-      <p>${escapeHTML([item.city,item.country].filter(Boolean).join(", ") || "Местоположение не указано")}</p>
-      <p><strong>Направление:</strong> ${escapeHTML(item.direction || "Не указано")} · <strong>Уровень:</strong> ${escapeHTML(item.level || "Не указан")}</p>
-      <p><strong>Экзамены:</strong> ${escapeHTML(item.exams || "Не указаны")} · <strong>Сроки:</strong> ${escapeHTML(item.deadline || "Не указаны")}</p>
-      ${item.source ? `<a href="${escapeHTML(item.source)}" target="_blank" rel="noopener noreferrer">Официальный сайт</a>` : '<p class="status-error">Официальный источник ещё не добавлен.</p>'}
-      <button class="danger-button" data-university-delete="${escapeHTML(item.id)}">Удалить</button></article>`).join("") : '<p class="empty-state">Список пока пуст. Добавь учебные заведения, которые хочешь изучить.</p>';
+  universities = universities.map(item => typeof item === "string"
+    ? { id: createId(), name: item, city: "", country: "", direction: "", level: "Не указан", exams: "", deadline: "", source: "", status: "Интересует" }
+    : item);
+  if (hadLegacyNames) {
+    try { localStorage.setItem(key, JSON.stringify(universities)); }
+    catch { /* Старые записи остаются доступными в памяти текущего сеанса. */ }
   }
-  document.getElementById("university-add").addEventListener("click", () => {
+
+  const years = [2021, 2022, 2023, 2024, 2025];
+  const regionalRows = admissionRegionalStats.map(row =>
+    '<tr><td>' + row.year + '</td><td>' + row.budgetAverage.toFixed(1).replace(".", ",") + '</td><td>' +
+    row.paidAverage.toFixed(1).replace(".", ",") + '</td><td>' +
+    row.budgetEnrolled.toLocaleString("ru-RU") + '</td><td>' +
+    row.paidEnrolled.toLocaleString("ru-RU") + '</td></tr>'
+  ).join("");
+  const universityRows = admissionUniversityAverages.map(item =>
+    '<tr><th scope="row">' + escapeHTML(item.name) + '</th>' +
+    item.values.map(value => '<td>' + value.toFixed(1).replace(".", ",") + '</td>').join("") +
+    '</tr>'
+  ).join("");
+
+  app.innerHTML =
+    '<section class="page admission-page">' + pageHeader("admission") +
+    '<div class="notice admission-intro"><strong>Поступление без догадок.</strong><p>Здесь собрана статистика приёма за 2021–2025 годы и инструменты для сравнения учебных заведений. Средний балл зачисленных — не то же самое, что проходной балл последнего абитуриента.</p></div>' +
+
+    '<section class="admission-section" aria-labelledby="admission-stats-title">' +
+      '<div class="admission-section-heading"><div><p class="eyebrow">СТАТИСТИКА · 2021–2025</p><h2 id="admission-stats-title">Москва и Московская область</h2></div><p>Средний балл ЕГЭ по одному предмету у зачисленных и число зачисленных на бюджетные и платные места.</p></div>' +
+      '<div class="admission-table-wrap"><table class="admission-table"><thead><tr><th>Год</th><th>Средний ЕГЭ<br>бюджет</th><th>Средний ЕГЭ<br>платно</th><th>Зачислено<br>бюджет</th><th>Зачислено<br>платно</th></tr></thead><tbody>' + regionalRows + '</tbody></table></div>' +
+      '<p class="admission-source-note">Источник: мониторинг качества приёма НИУ ВШЭ, таблицы 5–6. Это исследование на основе открытых сведений вузов, а не государственная статистика. Средний балл рассчитан на один предмет ЕГЭ, это не сумма баллов абитуриента и не проходной балл направления.</p>' +
+      '<div class="admission-source-links"><a href="https://www.hse.ru/ege2025/" target="_blank" rel="noopener noreferrer">Методика и итоги исследования НИУ ВШЭ ↗</a><a href="https://ege.hse.ru/stata_vuz" target="_blank" rel="noopener noreferrer">Подробные таблицы по вузам за разные годы ↗</a></div>' +
+    '</section>' +
+
+    '<section class="admission-section" aria-labelledby="admission-university-title">' +
+      '<div class="admission-section-heading"><div><p class="eyebrow">ПРИМЕРЫ ПО ВУЗАМ</p><h2 id="admission-university-title">Средний балл ЕГЭ на бюджет</h2></div><p>Четыре московских университета, для которых удалось сопоставить опубликованные показатели за все пять лет. Это последний полный пятилетний ряд, доступный в мониторинге на дату подготовки раздела.</p></div>' +
+      '<div class="admission-table-wrap"><table class="admission-table admission-university-table"><thead><tr><th>Учебное заведение</th>' + years.map(year => '<th>' + year + '</th>').join("") + '</tr></thead><tbody>' + universityRows + '</tbody></table></div>' +
+      '<p class="admission-source-note">Это средний балл ЕГЭ зачисленных на бюджетные места по методике мониторинга ВШЭ, а не проходной балл последнего зачисленного. Данные не учитывают индивидуальные достижения и внутренние испытания; методика исследования описана на сайте ВШЭ.</p>' +
+      '<div class="admission-source-links">' + admissionYearSources.map((url, index) => '<a href="' + url + '" target="_blank" rel="noopener noreferrer">Таблица ВШЭ за ' + years[index] + ' год ↗</a>').join("") + '</div>' +
+    '</section>' +
+
+    '<section class="admission-section admission-calculator" aria-labelledby="admission-calc-title">' +
+      '<div class="admission-section-heading"><div><p class="eyebrow">РАСЧЁТ</p><h2 id="admission-calc-title">Калькулятор баллов</h2></div><p>Введи все результаты ЕГЭ, требуемые выбранной программой, и баллы за индивидуальные достижения, если вуз их начисляет.</p></div>' +
+      '<div class="admission-calc-grid"><div class="form-card">' +
+        '<div class="admission-input-grid">' +
+          '<div class="form-group"><label for="admission-ege-1">ЕГЭ · предмет 1</label><input id="admission-ege-1" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="0–100"></div>' +
+          '<div class="form-group"><label for="admission-ege-2">ЕГЭ · предмет 2</label><input id="admission-ege-2" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="0–100"></div>' +
+          '<div class="form-group"><label for="admission-ege-3">ЕГЭ · предмет 3</label><input id="admission-ege-3" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="0–100"></div>' +
+          '<div class="form-group"><label for="admission-ege-4">ЕГЭ · предмет 4 (если нужен)</label><input id="admission-ege-4" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="0–100"></div>' +
+        '</div>' +
+        '<div class="form-group"><label for="admission-achievements">Индивидуальные достижения</label><input id="admission-achievements" type="number" min="0" max="10" step="1" value="0" inputmode="numeric"><small>Укажи баллы, которые конкретный вуз действительно начисляет за твои достижения. Максимум и правила зависят от вуза.</small></div>' +
+        '<div class="form-group"><label for="admission-target">Сравнить с ориентиром из моего списка</label><select id="admission-target"><option value="">Не сравнивать</option></select></div>' +
+        '<button class="primary-button" id="admission-calculate" type="button">Посчитать сумму</button>' +
+        '<div class="admission-calc-result" id="admission-calc-result" aria-live="polite">Введи баллы по предметам и нажми «Посчитать сумму».</div>' +
+      '</div><aside class="admission-calc-aside"><h3>Как читать результат</h3><p>Сумма баллов — это сумма введённых экзаменов и подтверждённых индивидуальных достижений. Состав экзаменов и правила начисления дополнительных баллов проверяй для конкретной программы.</p><p>Сравнение с прошлым проходным баллом показывает только разницу с результатом прошлой кампании. Оно не гарантирует поступление в следующем году.</p></aside></div>' +
+    '</section>' +
+
+    '<section class="admission-section" aria-labelledby="admission-add-title">' +
+      '<div class="admission-section-heading"><div><p class="eyebrow">МОЙ СПИСОК</p><h2 id="admission-add-title">Добавить вуз или колледж</h2></div><p>Сохраняй данные конкретной программы, чтобы сравнивать варианты в одном месте.</p></div>' +
+      '<div class="form-card admission-add-form">' +
+        '<div class="admission-input-grid">' +
+          '<div class="form-group"><label for="admission-name">Учебное заведение</label><input id="admission-name" maxlength="160" placeholder="Например, МГТУ им. Н. Э. Баумана"></div>' +
+          '<div class="form-group"><label for="admission-city">Город</label><input id="admission-city" maxlength="100" placeholder="Москва, Долгопрудный, Королёв..."></div>' +
+          '<div class="form-group"><label for="admission-level">Тип учебного заведения</label><select id="admission-level"><option value="Вуз">Вуз</option><option value="Колледж / техникум">Колледж / техникум</option></select></div>' +
+          '<div class="form-group"><label for="admission-program">Направление или специальность</label><input id="admission-program" maxlength="160" placeholder="Название программы"></div>' +
+          '<div class="form-group"><label for="admission-form">Основа обучения</label><select id="admission-form"><option>Бюджет</option><option>Платное</option><option>Целевая квота</option></select></div>' +
+          '<div class="form-group"><label for="admission-year">Год приёмной кампании</label><select id="admission-year">' + years.map(year => '<option value="' + year + '">' + year + '</option>').join("") + '</select></div>' +
+          '<div class="form-group admission-score-field"><label id="admission-score-label" for="admission-score">Сумма баллов последнего зачисленного</label><input id="admission-score" type="number" min="0" max="410" step="0.1" inputmode="decimal" placeholder="Заполни по официальным данным"><small id="admission-score-help">Общий конкурсный балл последнего зачисленного на конкретную программу и основу обучения. Уточни, включены ли в него индивидуальные достижения.</small></div>' +
+          '<div class="form-group"><label for="admission-places">Количество мест (если опубликовано)</label><input id="admission-places" type="number" min="0" max="100000" step="1" inputmode="numeric" placeholder="Необязательно"></div>' +
+          '<div class="form-group"><label for="admission-tuition">Стоимость за год, ₽ (если опубликована)</label><input id="admission-tuition" type="number" min="0" max="10000000" step="1000" inputmode="numeric" placeholder="Необязательно"></div>' +
+          '<div class="form-group"><label for="admission-checked">Дата проверки источника</label><input id="admission-checked" type="date" value="' + new Date().toISOString().slice(0,10) + '"></div>' +
+        '</div>' +
+        '<div class="form-group"><label for="admission-source">Ссылка на официальную страницу / документ</label><input id="admission-source" type="url" maxlength="500" placeholder="https://..." required><small>Подойдёт страница приёмной комиссии, конкурсный список, приказ о зачислении или официальный архив. Проверь источник вручную: сайт не подтверждает подлинность ссылки автоматически.</small></div>' +
+        '<button class="primary-button" id="admission-save" type="button">Сохранить запись</button>' +
+      '</div>' +
+      '<div class="admission-comparison" id="admission-comparison"></div>' +
+      '<div class="admission-records" id="admission-records"></div>' +
+    '</section>' +
+    '<p class="admission-disclaimer">Данные мониторинга ВШЭ и записи пользователя имеют разное назначение. Для решения о поступлении всегда сверяй требования, экзамены, квоты и актуальные конкурсные списки на официальном сайте выбранного учебного заведения.</p>' +
+    '</section>';
+
+  const recordsRoot = document.getElementById("admission-records");
+  const comparisonRoot = document.getElementById("admission-comparison");
+  const targetSelect = document.getElementById("admission-target");
+
+  function validHttpUrl(value) {
+    try {
+      const parsed = new URL(value);
+      return parsed.protocol === "https:" || parsed.protocol === "http:";
+    } catch { return false; }
+  }
+
+  function drawRecords() {
+    const targetOptions = universities.filter(item =>
+      item && item.level === "Вуз" && Number.isFinite(Number(item.score)) &&
+      item.score !== "" && item.source && item.scoreKind === "ege-total"
+    );
+    targetSelect.innerHTML = '<option value="">Не сравнивать</option>' +
+      targetOptions.map(item => '<option value="' + escapeHTML(item.id) + '">' +
+        escapeHTML(item.name + " — " + (item.program || "программа не указана") + " · " + item.year + " · " + item.score + " баллов") +
+      '</option>').join("");
+
+    const comparable = universities.filter(item => item && typeof item === "object" && item.program);
+    comparisonRoot.innerHTML = comparable.length
+      ? '<section class="admission-section"><div class="admission-record-heading"><h3>Сравнение сохранённых вариантов</h3><span>' + comparable.length + ' программ</span></div><div class="admission-table-wrap"><table class="admission-table"><thead><tr><th>Учебное заведение</th><th>Программа</th><th>Город</th><th>Уровень</th><th>Год</th><th>Основа</th><th>Показатель</th><th>Мест</th><th>Стоимость/год</th></tr></thead><tbody>' +
+        comparable.map(item => '<tr><th scope="row">' + escapeHTML(item.name || "—") + '</th><td>' + escapeHTML(item.program || "—") + '</td><td>' + escapeHTML(item.city || "—") + '</td><td>' + escapeHTML(item.level || "—") + '</td><td>' + escapeHTML(item.year || "—") + '</td><td>' + escapeHTML(item.form || "—") + '</td><td>' + (item.score === "" || item.score === undefined ? "—" : escapeHTML(item.score)) + '</td><td>' + (item.places || "—") + '</td><td>' + (item.tuition ? Number(item.tuition).toLocaleString("ru-RU") + " ₽" : "—") + '</td></tr>').join("") +
+        '</tbody></table></div><p class="admission-source-note">Сравниваются только записи, добавленные в этом браузере. Значения и ссылки нужно сверять с первоисточником.</p></section>'
+      : '<p class="empty-state">Добавь несколько программ, чтобы увидеть их рядом в таблице сравнения.</p>';
+
+    recordsRoot.innerHTML = universities.length
+      ? '<div class="admission-record-heading"><h3>Сохранённые варианты</h3><span>' + universities.length + ' записей</span></div>' +
+        universities.map(item => {
+          if (typeof item === "string") return '<article class="content-card"><h3>' + escapeHTML(item) + '</h3><p class="muted">Старая запись. Открой её и добавь программу, год и официальный источник.</p></article>';
+          const metric = item.score !== undefined && item.score !== ""
+            ? (item.level === "Колледж / техникум" ? "Средний балл аттестата: " : "Показатель: ") + escapeHTML(item.score)
+            : "Показатель не заполнен";
+          return '<article class="content-card admission-record">' +
+            '<div class="admission-record-top"><div><h3>' + escapeHTML(item.name || "Без названия") + '</h3><p>' + escapeHTML([item.city, item.program].filter(Boolean).join(" · ") || "Программа не указана") + '</p></div><span class="tag">' + escapeHTML(item.form || item.status || "Не указано") + '</span></div>' +
+            '<div class="admission-record-meta"><span>' + escapeHTML(item.level || "Тип не указан") + '</span><span>Кампания: ' + escapeHTML(item.year || "год не указан") + '</span><span>' + metric + '</span>' +
+            (item.places ? '<span>Мест: ' + Number(item.places).toLocaleString("ru-RU") + '</span>' : '') +
+            (item.tuition ? '<span>Стоимость: ' + Number(item.tuition).toLocaleString("ru-RU") + ' ₽/год</span>' : '') +
+            '</div>' +
+            (item.source && validHttpUrl(item.source) ? '<a href="' + escapeHTML(item.source) + '" target="_blank" rel="noopener noreferrer">Открыть источник ↗</a><p class="admission-source-note">Источник указан пользователем · проверено пользователем: ' + escapeHTML(item.checked || "дата не указана") + '</p>' : '<p class="status-error">Официальный источник не указан.</p>') +
+            '<button class="danger-button" data-university-delete="' + escapeHTML(item.id) + '">Удалить запись</button></article>';
+        }).join("")
+      : '<p class="empty-state">Пока нет сохранённых вариантов. Добавь вуз или колледж, указав программу и ссылку на официальный источник.</p>';
+  }
+
+  document.getElementById("admission-level").addEventListener("change", event => {
+    const isCollege = event.target.value === "Колледж / техникум";
+    document.getElementById("admission-score-label").textContent = isCollege
+      ? "Средний балл аттестата последнего зачисленного (если опубликован)"
+      : "Сумма баллов последнего зачисленного";
+    document.getElementById("admission-score").max = isCollege ? "5" : "410";
+    document.getElementById("admission-score").placeholder = isCollege ? "Например, значение из официального списка" : "Заполни по официальным данным";
+    document.getElementById("admission-score-help").textContent = isCollege
+      ? "Указывай средний балл аттестата только если он действительно опубликован для этой специальности и года."
+      : "Общий конкурсный балл последнего зачисленного на конкретную программу и основу обучения. Уточни, включены ли в него индивидуальные достижения.";
+  });
+
+  document.getElementById("admission-save").addEventListener("click", () => {
     const get = id => document.getElementById(id).value.trim();
-    const name = get("uni-name"), source = get("uni-source"); if (!name) return showNotice("Укажи название учебного заведения.");
-    if (source) { try { if (!["http:", "https:"].includes(new URL(source).protocol)) throw Error(); } catch { return showNotice("Проверь ссылку на официальный сайт."); } }
-    universities.push({ id: createId(), name, city: get("uni-city"), country: "", direction: get("uni-direction"), level: get("uni-level"), exams: get("uni-exams"), deadline: get("uni-deadline"), source, status: get("uni-status") });
-    if (!save()) { universities.pop(); return; }
-    ["uni-name","uni-city","uni-direction","uni-exams","uni-deadline","uni-source"].forEach(id => document.getElementById(id).value = ""); draw();
-    showNotice("Учебное заведение добавлено в список.");
-  }); draw();
+    const name = get("admission-name");
+    const source = get("admission-source");
+    const level = get("admission-level");
+    const scoreText = get("admission-score");
+    if (!name) return showNotice("Укажи название учебного заведения.", "error");
+    if (!get("admission-program")) return showNotice("Укажи конкретное направление или специальность.", "error");
+    if (!source || !validHttpUrl(source)) return showNotice("Добавь корректную ссылку на официальный источник.", "error");
+    if (scoreText !== "") {
+      const score = Number(scoreText);
+      const max = level === "Колледж / техникум" ? 5 : 410;
+      if (!Number.isFinite(score) || score < 0 || score > max) return showNotice("Проверь значение показателя.", "error");
+    }
+    const item = {
+      id: createId(), name, city: get("admission-city"), program: get("admission-program"),
+      level, form: get("admission-form"), year: Number(get("admission-year")),
+      score: scoreText === "" ? "" : Number(scoreText),
+      scoreKind: level === "Вуз" ? "ege-total" : "certificate-average",
+      places: get("admission-places") === "" ? "" : Number(get("admission-places")),
+      tuition: get("admission-tuition") === "" ? "" : Number(get("admission-tuition")),
+      source, checked: get("admission-checked"), status: "Сохранено"
+    };
+    universities.push(item);
+    try { localStorage.setItem(key, JSON.stringify(universities)); }
+    catch { universities.pop(); return showNotice("Не удалось сохранить запись. Проверь свободное место в браузере.", "error"); }
+    ["admission-name","admission-city","admission-program","admission-score","admission-places","admission-tuition","admission-source"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("admission-checked").value = new Date().toISOString().slice(0,10);
+    drawRecords();
+    showNotice("Запись о поступлении сохранена.");
+  });
+
+  document.getElementById("admission-calculate").addEventListener("click", () => {
+    const ids = ["admission-ege-1","admission-ege-2","admission-ege-3","admission-ege-4"];
+    const values = ids.map(id => document.getElementById(id).value.trim()).filter(value => value !== "").map(Number);
+    const achievementsText = document.getElementById("admission-achievements").value.trim();
+    const achievements = achievementsText === "" ? 0 : Number(achievementsText);
+    const output = document.getElementById("admission-calc-result");
+    if (!values.length) { output.textContent = "Введи хотя бы один результат ЕГЭ."; return; }
+    if (values.some(value => !Number.isFinite(value) || value < 0 || value > 100)) { output.textContent = "Каждый результат ЕГЭ должен быть от 0 до 100."; return; }
+    if (!Number.isFinite(achievements) || achievements < 0 || achievements > 10) { output.textContent = "Проверь баллы за индивидуальные достижения. В этом калькуляторе допустимо от 0 до 10."; return; }
+    const examTotal = values.reduce((sum, value) => sum + value, 0);
+    const total = examTotal + achievements;
+    const targetId = targetSelect.value;
+    const target = universities.find(item => item && item.id === targetId);
+    let result = '<strong>Сумма: ' + total.toLocaleString("ru-RU") + ' баллов</strong><p>ЕГЭ: ' + examTotal.toLocaleString("ru-RU") + ' · индивидуальные достижения: ' + achievements.toLocaleString("ru-RU") + '.</p>';
+    if (target) {
+      const difference = total - Number(target.score);
+      result += '<p><strong>' + (difference >= 0 ? 'Выше ориентира на ' + difference.toLocaleString("ru-RU") : 'Ниже ориентира на ' + Math.abs(difference).toLocaleString("ru-RU")) + ' баллов.</strong></p><p>' +
+        escapeHTML(target.name) + ' · ' + escapeHTML(target.program || "") + ' · ' + escapeHTML(target.year || "") +
+        '. Это сравнение с внесённым прошлогодним показателем, а не прогноз зачисления.</p>';
+    } else {
+      result += '<p>Выбери сохранённый ориентир, чтобы сравнить результат с конкретной программой.</p>';
+    }
+    output.innerHTML = result;
+  });
+
+  drawRecords();
 }
+
 
 function exportData() {
   const backup = {

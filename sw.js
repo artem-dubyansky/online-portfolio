@@ -1,11 +1,11 @@
 "use strict";
 
-const CACHE_NAME = "navigator-future-v23";
+const CACHE_NAME = "navigator-future-v24";
 const APP_FILES = [
   "./",
   "./index.html",
-  "./style.css?v=23",
-  "./app.js?v=21",
+  "./style.css?v=24",
+  "./app.js?v=22",
   "./manifest.json",
   "./icon.svg",
   "./icon-192.svg",
