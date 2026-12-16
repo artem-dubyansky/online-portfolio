@@ -1895,7 +1895,7 @@ function renderAdmission() {
           '<div class="form-group"><label for="admission-program">Направление или специальность</label><input id="admission-program" maxlength="160" placeholder="Название программы"></div>' +
           '<div class="form-group"><label for="admission-form">Основа обучения</label><select id="admission-form"><option>Бюджет</option><option>Платное</option><option>Целевая квота</option></select></div>' +
           '<div class="form-group"><label for="admission-year">Год приёмной кампании</label><select id="admission-year">' + years.map(year => '<option value="' + year + '">' + year + '</option>').join("") + '</select></div>' +
-          '<div class="form-group admission-score-field"><label id="admission-score-label" for="admission-score">Сумма баллов последнего зачисленного</label><input id="admission-score" type="number" min="0" max="500" step="0.1" inputmode="decimal" placeholder="Заполни по официальным данным"><small id="admission-score-help">Общий конкурсный балл последнего зачисленного на конкретную программу и основу обучения. Уточни, включены ли в него индивидуальные достижения.</small></div>' +
+          '<div class="form-group admission-score-field"><label id="admission-score-label" for="admission-score">Сумма баллов последнего зачисленного</label><input id="admission-score" type="number" min="0" max="410" step="0.1" inputmode="decimal" placeholder="Заполни по официальным данным"><small id="admission-score-help">Общий конкурсный балл последнего зачисленного на конкретную программу и основу обучения. Уточни, включены ли в него индивидуальные достижения.</small></div>' +
           '<div class="form-group"><label for="admission-places">Количество мест (если опубликовано)</label><input id="admission-places" type="number" min="0" max="100000" step="1" inputmode="numeric" placeholder="Необязательно"></div>' +
           '<div class="form-group"><label for="admission-tuition">Стоимость за год, ₽ (если опубликована)</label><input id="admission-tuition" type="number" min="0" max="10000000" step="1000" inputmode="numeric" placeholder="Необязательно"></div>' +
           '<div class="form-group"><label for="admission-checked">Дата проверки источника</label><input id="admission-checked" type="date" value="' + new Date().toISOString().slice(0,10) + '"></div>' +
@@ -1960,7 +1960,7 @@ function renderAdmission() {
     const isCollege = event.target.value === "Колледж / техникум";
     document.getElementById("admission-score-label").textContent = isCollege
       ? "Средний балл аттестата последнего зачисленного (если опубликован)"
-      : "Проходной балл ЕГЭ (сумма)";
+      : "Сумма баллов последнего зачисленного";
     document.getElementById("admission-score").max = isCollege ? "5" : "410";
     document.getElementById("admission-score").placeholder = isCollege ? "Например, значение из официального списка" : "Заполни по официальным данным";
     document.getElementById("admission-score-help").textContent = isCollege
