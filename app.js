@@ -1863,14 +1863,14 @@ function renderAdmission() {
     '</section>' +
 
     '<section class="admission-section" aria-labelledby="admission-university-title">' +
-      '<div class="admission-section-heading"><div><p class="eyebrow">ПРИМЕРЫ ПО ВУЗАМ</p><h2 id="admission-university-title">Средний балл ЕГЭ на бюджет</h2></div><p>Четыре московских университета, для которых удалось сопоставить опубликованные показатели за все пять лет.</p></div>' +
+      '<div class="admission-section-heading"><div><p class="eyebrow">ПРИМЕРЫ ПО ВУЗАМ</p><h2 id="admission-university-title">Средний балл ЕГЭ на бюджет</h2></div><p>Четыре московских университета, для которых удалось сопоставить опубликованные показатели за все пять лет. Это последний полный пятилетний ряд, доступный в мониторинге на дату подготовки раздела.</p></div>' +
       '<div class="admission-table-wrap"><table class="admission-table admission-university-table"><thead><tr><th>Учебное заведение</th>' + years.map(year => '<th>' + year + '</th>').join("") + '</tr></thead><tbody>' + universityRows + '</tbody></table></div>' +
       '<p class="admission-source-note">Это средний балл ЕГЭ зачисленных на бюджетные места по методике мониторинга ВШЭ, а не проходной балл последнего зачисленного. Данные не учитывают индивидуальные достижения и внутренние испытания; методика исследования описана на сайте ВШЭ.</p>' +
       '<div class="admission-source-links">' + admissionYearSources.map((url, index) => '<a href="' + url + '" target="_blank" rel="noopener noreferrer">Таблица ВШЭ за ' + years[index] + ' год ↗</a>').join("") + '</div>' +
     '</section>' +
 
     '<section class="admission-section admission-calculator" aria-labelledby="admission-calc-title">' +
-      '<div class="admission-section-heading"><div><p class="eyebrow">РАСЧЁТ</p><h2 id="admission-calc-title">Калькулятор баллов</h2></div><p>Введи результаты ЕГЭ и, если знаешь, баллы за индивидуальные достижения по правилам выбранного вуза.</p></div>' +
+      '<div class="admission-section-heading"><div><p class="eyebrow">РАСЧЁТ</p><h2 id="admission-calc-title">Калькулятор баллов</h2></div><p>Введи все результаты ЕГЭ, требуемые выбранной программой, и баллы за индивидуальные достижения, если вуз их начисляет.</p></div>' +
       '<div class="admission-calc-grid"><div class="form-card">' +
         '<div class="admission-input-grid">' +
           '<div class="form-group"><label for="admission-ege-1">ЕГЭ · предмет 1</label><input id="admission-ege-1" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="0–100"></div>' +
@@ -1961,7 +1961,7 @@ function renderAdmission() {
     document.getElementById("admission-score-label").textContent = isCollege
       ? "Средний балл аттестата последнего зачисленного (если опубликован)"
       : "Проходной балл ЕГЭ (сумма)";
-    document.getElementById("admission-score").max = isCollege ? "5" : "500";
+    document.getElementById("admission-score").max = isCollege ? "5" : "410";
     document.getElementById("admission-score").placeholder = isCollege ? "Например, значение из официального списка" : "Заполни по официальным данным";
     document.getElementById("admission-score-help").textContent = isCollege
       ? "Указывай средний балл аттестата только если он действительно опубликован для этой специальности и года."
@@ -1979,7 +1979,7 @@ function renderAdmission() {
     if (!source || !validHttpUrl(source)) return showNotice("Добавь корректную ссылку на официальный источник.", "error");
     if (scoreText !== "") {
       const score = Number(scoreText);
-      const max = level === "Колледж / техникум" ? 5 : 500;
+      const max = level === "Колледж / техникум" ? 5 : 410;
       if (!Number.isFinite(score) || score < 0 || score > max) return showNotice("Проверь значение показателя.", "error");
     }
     const item = {
