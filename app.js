@@ -1826,10 +1826,10 @@ const admissionYearSources = [
   "https://ege.hse.ru/rating/2025/102338975/all/"
 ];
 const admissionInstitutionCatalog = [
-  { id: "mipt", name: "Московский физико-технический институт (МФТИ)", city: "Долгопрудный" },
-  { id: "bmstu", name: "МГТУ им. Н. Э. Баумана", city: "Москва" },
-  { id: "msu", name: "МГУ им. М. В. Ломоносова", city: "Москва" },
-  { id: "mai", name: "Московский авиационный институт (МАИ)", city: "Москва" }
+  { id: "mipt", name: "Московский физико-технический институт (МФТИ)", city: "Долгопрудный", budgetAverage: 97.6, paidAverage: 90.9 },
+  { id: "bmstu", name: "МГТУ им. Н. Э. Баумана", city: "Москва", budgetAverage: 84.1, paidAverage: 73.1 },
+  { id: "msu", name: "МГУ им. М. В. Ломоносова", city: "Москва", budgetAverage: 88.6, paidAverage: 75.5 },
+  { id: "mai", name: "Московский авиационный институт (МАИ)", city: "Москва", budgetAverage: 79.8, paidAverage: 66.1 }
 ];
 
 function renderAdmission() {
@@ -1886,7 +1886,7 @@ function renderAdmission() {
           '<div class="form-group"><label for="admission-ege-4">ЕГЭ · предмет 4 (если нужен)</label><input id="admission-ege-4" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="0–100"></div>' +
         '</div>' +
         '<div class="form-group"><label for="admission-achievements">Индивидуальные достижения</label><input id="admission-achievements" type="number" min="0" max="10" step="1" value="0" inputmode="numeric"><small>Укажи баллы, которые конкретный вуз действительно начисляет за твои достижения. Максимум и правила зависят от вуза.</small></div>' +
-        '<div class="form-group admission-target-field"><label for="admission-target">В какой вуз и на какое направление хочешь поступить?</label><select id="admission-target"><option value="">Выбери вуз и направление из моего списка</option></select><small>Сначала добавь программу в блоке «Мой список» и укажи официальные проходные баллы отдельно для бюджета и платного обучения.</small></div>' +
+        '<div class="form-group admission-target-field"><label for="admission-target">Выбери вуз для базового сравнения</label><select id="admission-target"><option value="">Выбери вуз или свою программу</option></select><small>Сразу сравним средний балл ЕГЭ с опубликованными данными вуза. Для точного сравнения по специальности можно дополнительно заполнить «Мой список».</small></div>' +
         '<button class="primary-button" id="admission-calculate" type="button">Посчитать сумму</button>' +
         '<div class="admission-calc-result" id="admission-calc-result" aria-live="polite">Введи баллы по предметам и нажми «Посчитать сумму».</div>' +
       '</div><aside class="admission-calc-aside"><h3>Как читать результат</h3><p>Сумма баллов — это сумма введённых экзаменов и подтверждённых индивидуальных достижений. Состав экзаменов и правила начисления дополнительных баллов проверяй для конкретной программы.</p><p>Сравнение с прошлым проходным баллом показывает только разницу с результатом прошлой кампании. Оно не гарантирует поступление в следующем году.</p></aside></div>' +
@@ -2033,16 +2033,41 @@ function renderAdmission() {
     const achievementsText = document.getElementById("admission-achievements").value.trim();
     const achievements = achievementsText === "" ? 0 : Number(achievementsText);
     const output = document.getElementById("admission-calc-result");
-    if (!values.length) { output.textContent = "Введи хотя бы один результат ЕГЭ."; return; }
+    if (values.length < 3) { output.textContent = "Для базового сравнения введи результаты минимум трёх предметов ЕГЭ."; return; }
     if (values.some(value => !Number.isFinite(value) || value < 0 || value > 100)) { output.textContent = "Каждый результат ЕГЭ должен быть от 0 до 100."; return; }
     if (!Number.isFinite(achievements) || achievements < 0 || achievements > 10) { output.textContent = "Проверь баллы за индивидуальные достижения. В этом калькуляторе допустимо от 0 до 10."; return; }
     const examTotal = values.reduce((sum, value) => sum + value, 0);
     const total = examTotal + achievements;
+    const average = examTotal / values.length;
     const targetId = targetSelect.value;
     const target = universities.find(item => item && item.id === targetId);
+    const catalogId = targetId.startsWith("catalog:") ? targetId.slice("catalog:".length) : "";
+    const catalogTarget = admissionInstitutionCatalog.find(item => item.id === catalogId);
     let result = '<strong>Сумма: ' + total.toLocaleString("ru-RU") + ' баллов</strong><p>ЕГЭ: ' + examTotal.toLocaleString("ru-RU") + ' · индивидуальные достижения: ' + achievements.toLocaleString("ru-RU") + '.</p>';
-    if (target) {
-      const formatAssessment = (label, cutoff) => {
+
+    const formatAverage = (label, benchmark) => {
+      if (!Number.isFinite(Number(benchmark)) || Number(benchmark) <= 0) {
+        return '<div class="admission-match-row"><div class="admission-match-heading"><strong>' + label + '</strong><span>Нет опубликованного показателя</span></div></div>';
+      }
+      const reference = Number(benchmark);
+      const ratio = average / reference * 100;
+      const width = Math.max(0, Math.min(100, ratio));
+      const difference = average - reference;
+      return '<div class="admission-match-row"><div class="admission-match-heading"><strong>' + label + '</strong><strong>' + ratio.toFixed(1).replace(".", ",") + '%</strong></div>' +
+        '<div class="admission-match-track"><span style="width:' + width.toFixed(1) + '%"></span></div>' +
+        '<p>Твой средний балл: ' + average.toFixed(1).replace(".", ",") + ' · средний балл зачисленных: ' + reference.toFixed(1).replace(".", ",") +
+        ' · ' + (difference >= 0 ? 'выше на ' : 'ниже на ') + Math.abs(difference).toFixed(1).replace(".", ",") + ' балла за предмет.</p></div>';
+    };
+
+    if (catalogTarget) {
+      result += '<div class="admission-target-result"><h3>' + escapeHTML(catalogTarget.name) + '</h3><p>' + escapeHTML(catalogTarget.city) + ' · ориентиры по итогам приёма 2025 года</p>' +
+        formatAverage("Бюджет · сравнение со средним баллом ЕГЭ", catalogTarget.budgetAverage) +
+        formatAverage("Платное обучение · сравнение со средним баллом ЕГЭ", catalogTarget.paidAverage) +
+        '<p class="admission-source-note">Это сравнение твоего среднего балла ЕГЭ со средним баллом зачисленных в вуз в целом по всем направлениям. Индивидуальные достижения в этом сравнении не учитываются. Это не проходной балл и не вероятность поступления: на конкретной специальности показатели могут сильно отличаться.</p>' +
+        '<a href="https://ege.hse.ru/rating/2025/102338975/all/" target="_blank" rel="noopener noreferrer">Источник: мониторинг качества приёма НИУ ВШЭ за 2025 год ↗</a>' +
+        '<p><a href="#admission-add-title">Хочешь точнее? Добавь направление в «Мой список» и сравни сумму с проходными баллами отдельно на бюджет и платное обучение ↓</a></p></div>';
+    } else if (target) {
+      const formatCutoff = (label, cutoff) => {
         if (!Number.isFinite(Number(cutoff)) || cutoff === "" || Number(cutoff) <= 0) {
           return '<div class="admission-match-row"><div class="admission-match-heading"><strong>' + label + '</strong><span>Нет подтверждённого ориентира</span></div></div>';
         }
@@ -2055,22 +2080,13 @@ function renderAdmission() {
           '<p>' + (difference >= 0 ? 'Текущий результат выше ориентира на ' + difference.toLocaleString("ru-RU") : 'До ориентира не хватает ' + Math.abs(difference).toLocaleString("ru-RU")) + ' баллов · прошлый проходной: ' + required.toLocaleString("ru-RU") + '.</p></div>';
       };
       result += '<div class="admission-target-result"><h3>' + escapeHTML(target.name) + '</h3><p>' + escapeHTML(target.program || "") + ' · ' + escapeHTML(target.year || "") + '</p>' +
-        formatAssessment("Соответствие проходному баллу на бюджет", target.budgetCutoff || (target.form === "Бюджет" ? target.score : "")) +
-        formatAssessment("Соответствие проходному баллу на платное", target.paidCutoff || (target.form === "Платное" ? target.score : "")) +
-        '<p class="admission-source-note">Процент показывает отношение твоей суммы к проходному баллу последнего зачисленного в указанном году. Это не вероятность поступления: конкурс, число мест, состав экзаменов, индивидуальные достижения и результаты других абитуриентов могут измениться.</p>' +
+        formatCutoff("Соответствие проходному баллу на бюджет", target.budgetCutoff || (target.form === "Бюджет" ? target.score : "")) +
+        formatCutoff("Соответствие проходному баллу на платное", target.paidCutoff || (target.form === "Платное" ? target.score : "")) +
+        '<p class="admission-source-note">Здесь показано отношение твоей суммы к проходному баллу последнего зачисленного в указанном году. Это не вероятность поступления.</p>' +
         (target.source && validHttpUrl(target.source) ? '<a href="' + escapeHTML(target.source) + '" target="_blank" rel="noopener noreferrer">Официальный источник данных ↗</a>' : '') +
         '</div>';
     } else {
-      const catalogId = targetId.startsWith("catalog:") ? targetId.slice("catalog:".length) : "";
-      const catalogTarget = admissionInstitutionCatalog.find(item => item.id === catalogId);
-      if (catalogTarget) {
-        result += '<div class="admission-target-result"><h3>' + escapeHTML(catalogTarget.name) + '</h3>' +
-          '<p>' + escapeHTML(catalogTarget.city) + '</p>' +
-          '<p>Вуз добавлен в список выбора. Чтобы сравнить твои баллы с прошлым проходным, добавь в блоке «Мой список» конкретное направление, год приёма и подтверждённые проходные баллы отдельно для бюджета и платного обучения.</p>' +
-          '<p class="admission-source-note">У разных направлений одного вуза разные экзамены и проходные баллы. Поэтому общий балл для всего университета здесь не показывается.</p></div>';
-      } else {
-        result += '<p>Выбери вуз из каталога или сохранённую программу. Для сравнения с проходными баллами добавь конкретное направление и официальный источник в блоке «Мой список».</p>';
-      }
+      result += '<p>Выбери вуз из каталога, чтобы сразу получить базовое сравнение. Для точных проходных баллов конкретной программы используй «Мой список».</p>';
     }
     output.innerHTML = result;
   });
