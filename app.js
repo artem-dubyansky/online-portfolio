@@ -1879,7 +1879,7 @@ function renderAdmission() {
           '<div class="form-group"><label for="admission-ege-4">ЕГЭ · предмет 4 (если нужен)</label><input id="admission-ege-4" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="0–100"></div>' +
         '</div>' +
         '<div class="form-group"><label for="admission-achievements">Индивидуальные достижения</label><input id="admission-achievements" type="number" min="0" max="10" step="1" value="0" inputmode="numeric"><small>Укажи баллы, которые конкретный вуз действительно начисляет за твои достижения. Максимум и правила зависят от вуза.</small></div>' +
-        '<div class="form-group"><label for="admission-target">Сравнить с ориентиром из моего списка</label><select id="admission-target"><option value="">Не сравнивать</option></select></div>' +
+        '<div class="form-group admission-target-field"><label for="admission-target">В какой вуз и на какое направление хочешь поступить?</label><select id="admission-target"><option value="">Выбери вуз и направление из моего списка</option></select><small>Сначала добавь программу в блоке «Мой список» и укажи официальные проходные баллы отдельно для бюджета и платного обучения.</small></div>' +
         '<button class="primary-button" id="admission-calculate" type="button">Посчитать сумму</button>' +
         '<div class="admission-calc-result" id="admission-calc-result" aria-live="polite">Введи баллы по предметам и нажми «Посчитать сумму».</div>' +
       '</div><aside class="admission-calc-aside"><h3>Как читать результат</h3><p>Сумма баллов — это сумма введённых экзаменов и подтверждённых индивидуальных достижений. Состав экзаменов и правила начисления дополнительных баллов проверяй для конкретной программы.</p><p>Сравнение с прошлым проходным баллом показывает только разницу с результатом прошлой кампании. Оно не гарантирует поступление в следующем году.</p></aside></div>' +
@@ -1895,7 +1895,11 @@ function renderAdmission() {
           '<div class="form-group"><label for="admission-program">Направление или специальность</label><input id="admission-program" maxlength="160" placeholder="Название программы"></div>' +
           '<div class="form-group"><label for="admission-form">Основа обучения</label><select id="admission-form"><option>Бюджет</option><option>Платное</option><option>Целевая квота</option></select></div>' +
           '<div class="form-group"><label for="admission-year">Год приёмной кампании</label><select id="admission-year">' + years.map(year => '<option value="' + year + '">' + year + '</option>').join("") + '</select></div>' +
-          '<div class="form-group admission-score-field"><label id="admission-score-label" for="admission-score">Сумма баллов последнего зачисленного</label><input id="admission-score" type="number" min="0" max="410" step="0.1" inputmode="decimal" placeholder="Заполни по официальным данным"><small id="admission-score-help">Общий конкурсный балл последнего зачисленного на конкретную программу и основу обучения. Уточни, включены ли в него индивидуальные достижения.</small></div>' +
+          '<div class="form-group admission-score-field" hidden><label id="admission-score-label" for="admission-score">Средний балл аттестата последнего зачисленного (если опубликован)</label><input id="admission-score" type="number" min="0" max="5" step="0.01" inputmode="decimal" placeholder="Только для колледжей"><small id="admission-score-help">Для колледжей указывай средний балл аттестата, только если он опубликован для этой специальности и года.</small></div>' +
+          '<div class="admission-cutoffs" id="admission-cutoffs">' +
+            '<div class="form-group"><label for="admission-budget-cutoff">Проходной балл на бюджет</label><input id="admission-budget-cutoff" type="number" min="0" max="410" step="0.1" inputmode="decimal" placeholder="Из официального списка"><small>Сумма баллов последнего зачисленного на бюджет.</small></div>' +
+            '<div class="form-group"><label for="admission-paid-cutoff">Проходной балл на платное</label><input id="admission-paid-cutoff" type="number" min="0" max="410" step="0.1" inputmode="decimal" placeholder="Из официального списка"><small>Сумма баллов последнего зачисленного на платное.</small></div>' +
+          '</div>' +
           '<div class="form-group"><label for="admission-places">Количество мест (если опубликовано)</label><input id="admission-places" type="number" min="0" max="100000" step="1" inputmode="numeric" placeholder="Необязательно"></div>' +
           '<div class="form-group"><label for="admission-tuition">Стоимость за год, ₽ (если опубликована)</label><input id="admission-tuition" type="number" min="0" max="10000000" step="1000" inputmode="numeric" placeholder="Необязательно"></div>' +
           '<div class="form-group"><label for="admission-checked">Дата проверки источника</label><input id="admission-checked" type="date" value="' + new Date().toISOString().slice(0,10) + '"></div>' +
@@ -1922,12 +1926,14 @@ function renderAdmission() {
 
   function drawRecords() {
     const targetOptions = universities.filter(item =>
-      item && item.level === "Вуз" && Number.isFinite(Number(item.score)) &&
-      item.score !== "" && item.source && item.scoreKind === "ege-total"
+      item && typeof item === "object" && item.level === "Вуз" && item.source &&
+      ((Number.isFinite(Number(item.budgetCutoff)) && item.budgetCutoff !== "") ||
+       (Number.isFinite(Number(item.paidCutoff)) && item.paidCutoff !== "") ||
+       (item.scoreKind === "ege-total" && Number.isFinite(Number(item.score)) && item.score !== ""))
     );
-    targetSelect.innerHTML = '<option value="">Не сравнивать</option>' +
+    targetSelect.innerHTML = '<option value="">Выбери вуз и направление из моего списка</option>' +
       targetOptions.map(item => '<option value="' + escapeHTML(item.id) + '">' +
-        escapeHTML(item.name + " — " + (item.program || "программа не указана") + " · " + item.year + " · " + item.score + " баллов") +
+        escapeHTML(item.name + " — " + (item.program || "программа не указана") + " · " + item.year) +
       '</option>').join("");
 
     const comparable = universities.filter(item => item && typeof item === "object" && item.program);
@@ -1947,6 +1953,7 @@ function renderAdmission() {
           return '<article class="content-card admission-record">' +
             '<div class="admission-record-top"><div><h3>' + escapeHTML(item.name || "Без названия") + '</h3><p>' + escapeHTML([item.city, item.program].filter(Boolean).join(" · ") || "Программа не указана") + '</p></div><span class="tag">' + escapeHTML(item.form || item.status || "Не указано") + '</span></div>' +
             '<div class="admission-record-meta"><span>' + escapeHTML(item.level || "Тип не указан") + '</span><span>Кампания: ' + escapeHTML(item.year || "год не указан") + '</span><span>' + metric + '</span>' +
+            (item.level === "Вуз" ? '<span>Бюджет: ' + (item.budgetCutoff || "нет данных") + '</span><span>Платное: ' + (item.paidCutoff || "нет данных") + '</span>' : '') +
             (item.places ? '<span>Мест: ' + Number(item.places).toLocaleString("ru-RU") + '</span>' : '') +
             (item.tuition ? '<span>Стоимость: ' + Number(item.tuition).toLocaleString("ru-RU") + ' ₽/год</span>' : '') +
             '</div>' +
@@ -1958,14 +1965,11 @@ function renderAdmission() {
 
   document.getElementById("admission-level").addEventListener("change", event => {
     const isCollege = event.target.value === "Колледж / техникум";
-    document.getElementById("admission-score-label").textContent = isCollege
-      ? "Средний балл аттестата последнего зачисленного (если опубликован)"
-      : "Сумма баллов последнего зачисленного";
-    document.getElementById("admission-score").max = isCollege ? "5" : "410";
-    document.getElementById("admission-score").placeholder = isCollege ? "Например, значение из официального списка" : "Заполни по официальным данным";
-    document.getElementById("admission-score-help").textContent = isCollege
-      ? "Указывай средний балл аттестата только если он действительно опубликован для этой специальности и года."
-      : "Общий конкурсный балл последнего зачисленного на конкретную программу и основу обучения. Уточни, включены ли в него индивидуальные достижения.";
+    document.querySelector(".admission-score-field").hidden = !isCollege;
+    document.getElementById("admission-cutoffs").hidden = isCollege;
+    document.getElementById("admission-score").max = "5";
+    document.getElementById("admission-score-label").textContent = "Средний балл аттестата последнего зачисленного (если опубликован)";
+    document.getElementById("admission-score-help").textContent = "Указывай средний балл аттестата только если он действительно опубликован для этой специальности и года.";
   });
 
   document.getElementById("admission-save").addEventListener("click", () => {
@@ -1977,16 +1981,26 @@ function renderAdmission() {
     if (!name) return showNotice("Укажи название учебного заведения.", "error");
     if (!get("admission-program")) return showNotice("Укажи конкретное направление или специальность.", "error");
     if (!source || !validHttpUrl(source)) return showNotice("Добавь корректную ссылку на официальный источник.", "error");
-    if (scoreText !== "") {
+    const budgetText = get("admission-budget-cutoff");
+    const paidText = get("admission-paid-cutoff");
+    if (level === "Вуз" && budgetText === "" && paidText === "") return showNotice("Добавь проходной балл на бюджет или платное обучение по официальным данным.", "error");
+    if (level === "Колледж / техникум" && scoreText !== "") {
       const score = Number(scoreText);
-      const max = level === "Колледж / техникум" ? 5 : 410;
-      if (!Number.isFinite(score) || score < 0 || score > max) return showNotice("Проверь значение показателя.", "error");
+      if (!Number.isFinite(score) || score < 0 || score > 5) return showNotice("Средний балл аттестата должен быть от 0 до 5.", "error");
+    }
+    for (const [label, raw] of [["Бюджет", budgetText], ["Платное", paidText]]) {
+      if (raw !== "") {
+        const cutoff = Number(raw);
+        if (!Number.isFinite(cutoff) || cutoff <= 0 || cutoff > 410) return showNotice("Проверь проходной балл на " + label.toLowerCase() + ". Допустимое значение — от 0 до 410.", "error");
+      }
     }
     const item = {
       id: createId(), name, city: get("admission-city"), program: get("admission-program"),
       level, form: get("admission-form"), year: Number(get("admission-year")),
-      score: scoreText === "" ? "" : Number(scoreText),
+      score: level === "Колледж / техникум" && scoreText !== "" ? Number(scoreText) : "",
       scoreKind: level === "Вуз" ? "ege-total" : "certificate-average",
+      budgetCutoff: level === "Вуз" && budgetText !== "" ? Number(budgetText) : "",
+      paidCutoff: level === "Вуз" && paidText !== "" ? Number(paidText) : "",
       places: get("admission-places") === "" ? "" : Number(get("admission-places")),
       tuition: get("admission-tuition") === "" ? "" : Number(get("admission-tuition")),
       source, checked: get("admission-checked"), status: "Сохранено"
@@ -1994,7 +2008,7 @@ function renderAdmission() {
     universities.push(item);
     try { localStorage.setItem(key, JSON.stringify(universities)); }
     catch { universities.pop(); return showNotice("Не удалось сохранить запись. Проверь свободное место в браузере.", "error"); }
-    ["admission-name","admission-city","admission-program","admission-score","admission-places","admission-tuition","admission-source"].forEach(id => document.getElementById(id).value = "");
+    ["admission-name","admission-city","admission-program","admission-score","admission-budget-cutoff","admission-paid-cutoff","admission-places","admission-tuition","admission-source"].forEach(id => document.getElementById(id).value = "");
     document.getElementById("admission-checked").value = new Date().toISOString().slice(0,10);
     drawRecords();
     showNotice("Запись о поступлении сохранена.");
@@ -2015,12 +2029,26 @@ function renderAdmission() {
     const target = universities.find(item => item && item.id === targetId);
     let result = '<strong>Сумма: ' + total.toLocaleString("ru-RU") + ' баллов</strong><p>ЕГЭ: ' + examTotal.toLocaleString("ru-RU") + ' · индивидуальные достижения: ' + achievements.toLocaleString("ru-RU") + '.</p>';
     if (target) {
-      const difference = total - Number(target.score);
-      result += '<p><strong>' + (difference >= 0 ? 'Выше ориентира на ' + difference.toLocaleString("ru-RU") : 'Ниже ориентира на ' + Math.abs(difference).toLocaleString("ru-RU")) + ' баллов.</strong></p><p>' +
-        escapeHTML(target.name) + ' · ' + escapeHTML(target.program || "") + ' · ' + escapeHTML(target.year || "") +
-        '. Это сравнение с внесённым прошлогодним показателем, а не прогноз зачисления.</p>';
+      const formatAssessment = (label, cutoff) => {
+        if (!Number.isFinite(Number(cutoff)) || cutoff === "" || Number(cutoff) <= 0) {
+          return '<div class="admission-match-row"><div class="admission-match-heading"><strong>' + label + '</strong><span>Нет подтверждённого ориентира</span></div></div>';
+        }
+        const required = Number(cutoff);
+        const ratio = total / required * 100;
+        const width = Math.max(0, Math.min(100, ratio));
+        const difference = total - required;
+        return '<div class="admission-match-row"><div class="admission-match-heading"><strong>' + label + '</strong><strong>' + ratio.toFixed(1).replace(".", ",") + '%</strong></div>' +
+          '<div class="admission-match-track"><span style="width:' + width.toFixed(1) + '%"></span></div>' +
+          '<p>' + (difference >= 0 ? 'Текущий результат выше ориентира на ' + difference.toLocaleString("ru-RU") : 'До ориентира не хватает ' + Math.abs(difference).toLocaleString("ru-RU")) + ' баллов · прошлый проходной: ' + required.toLocaleString("ru-RU") + '.</p></div>';
+      };
+      result += '<div class="admission-target-result"><h3>' + escapeHTML(target.name) + '</h3><p>' + escapeHTML(target.program || "") + ' · ' + escapeHTML(target.year || "") + '</p>' +
+        formatAssessment("Соответствие проходному баллу на бюджет", target.budgetCutoff || (target.form === "Бюджет" ? target.score : "")) +
+        formatAssessment("Соответствие проходному баллу на платное", target.paidCutoff || (target.form === "Платное" ? target.score : "")) +
+        '<p class="admission-source-note">Процент показывает отношение твоей суммы к проходному баллу последнего зачисленного в указанном году. Это не вероятность поступления: конкурс, число мест, состав экзаменов, индивидуальные достижения и результаты других абитуриентов могут измениться.</p>' +
+        (target.source && validHttpUrl(target.source) ? '<a href="' + escapeHTML(target.source) + '" target="_blank" rel="noopener noreferrer">Официальный источник данных ↗</a>' : '') +
+        '</div>';
     } else {
-      result += '<p>Выбери сохранённый ориентир, чтобы сравнить результат с конкретной программой.</p>';
+      result += '<p>Выбери вуз и направление из списка, чтобы сравнить результат отдельно с бюджетом и платным обучением. Если нужной программы нет, сначала добавь её в «Мой список».</p>';
     }
     output.innerHTML = result;
   });
