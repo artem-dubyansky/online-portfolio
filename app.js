@@ -1856,9 +1856,9 @@ function renderAdmission() {
     '<div class="notice admission-intro"><strong>Поступление без догадок.</strong><p>Здесь собрана статистика приёма за 2021–2025 годы и инструменты для сравнения учебных заведений. Средний балл зачисленных — не то же самое, что проходной балл последнего абитуриента.</p></div>' +
 
     '<section class="admission-section" aria-labelledby="admission-stats-title">' +
-      '<div class="admission-section-heading"><div><p class="eyebrow">СТАТИСТИКА · 2021–2025</p><h2 id="admission-stats-title">Москва и Московская область</h2></div><p>Средний балл ЕГЭ на одного предмета у зачисленных и число зачисленных на бюджетные и платные места.</p></div>' +
+      '<div class="admission-section-heading"><div><p class="eyebrow">СТАТИСТИКА · 2021–2025</p><h2 id="admission-stats-title">Москва и Московская область</h2></div><p>Средний балл ЕГЭ по одному предмету у зачисленных и число зачисленных на бюджетные и платные места.</p></div>' +
       '<div class="admission-table-wrap"><table class="admission-table"><thead><tr><th>Год</th><th>Средний ЕГЭ<br>бюджет</th><th>Средний ЕГЭ<br>платно</th><th>Зачислено<br>бюджет</th><th>Зачислено<br>платно</th></tr></thead><tbody>' + regionalRows + '</tbody></table></div>' +
-      '<p class="admission-source-note">Источник: мониторинг качества приёма НИУ ВШЭ, таблицы 5–6. Средний балл рассчитан на один предмет ЕГЭ, это не сумма баллов абитуриента и не проходной балл направления.</p>' +
+      '<p class="admission-source-note">Источник: мониторинг качества приёма НИУ ВШЭ, таблицы 5–6. Это исследование на основе открытых сведений вузов, а не государственная статистика. Средний балл рассчитан на один предмет ЕГЭ, это не сумма баллов абитуриента и не проходной балл направления.</p>' +
       '<div class="admission-source-links"><a href="https://www.hse.ru/ege2025/" target="_blank" rel="noopener noreferrer">Методика и итоги исследования НИУ ВШЭ ↗</a><a href="https://ege.hse.ru/stata_vuz" target="_blank" rel="noopener noreferrer">Подробные таблицы по вузам за разные годы ↗</a></div>' +
     '</section>' +
 
@@ -1895,7 +1895,7 @@ function renderAdmission() {
           '<div class="form-group"><label for="admission-program">Направление или специальность</label><input id="admission-program" maxlength="160" placeholder="Название программы"></div>' +
           '<div class="form-group"><label for="admission-form">Основа обучения</label><select id="admission-form"><option>Бюджет</option><option>Платное</option><option>Целевая квота</option></select></div>' +
           '<div class="form-group"><label for="admission-year">Год приёмной кампании</label><select id="admission-year">' + years.map(year => '<option value="' + year + '">' + year + '</option>').join("") + '</select></div>' +
-          '<div class="form-group admission-score-field"><label id="admission-score-label" for="admission-score">Проходной балл ЕГЭ (сумма)</label><input id="admission-score" type="number" min="0" max="500" step="0.1" inputmode="decimal" placeholder="Заполни по официальным данным"><small id="admission-score-help">Баллы последнего зачисленного на конкретную программу и основу обучения. Не путай со средним баллом ЕГЭ.</small></div>' +
+          '<div class="form-group admission-score-field"><label id="admission-score-label" for="admission-score">Сумма баллов последнего зачисленного</label><input id="admission-score" type="number" min="0" max="500" step="0.1" inputmode="decimal" placeholder="Заполни по официальным данным"><small id="admission-score-help">Общий конкурсный балл последнего зачисленного на конкретную программу и основу обучения. Уточни, включены ли в него индивидуальные достижения.</small></div>' +
           '<div class="form-group"><label for="admission-places">Количество мест (если опубликовано)</label><input id="admission-places" type="number" min="0" max="100000" step="1" inputmode="numeric" placeholder="Необязательно"></div>' +
           '<div class="form-group"><label for="admission-tuition">Стоимость за год, ₽ (если опубликована)</label><input id="admission-tuition" type="number" min="0" max="10000000" step="1000" inputmode="numeric" placeholder="Необязательно"></div>' +
           '<div class="form-group"><label for="admission-checked">Дата проверки источника</label><input id="admission-checked" type="date" value="' + new Date().toISOString().slice(0,10) + '"></div>' +
@@ -1903,12 +1903,14 @@ function renderAdmission() {
         '<div class="form-group"><label for="admission-source">Ссылка на официальную страницу / документ</label><input id="admission-source" type="url" maxlength="500" placeholder="https://..." required><small>Подойдёт страница приёмной комиссии, конкурсный список, приказ о зачислении или официальный архив. Проверь источник вручную: сайт не подтверждает подлинность ссылки автоматически.</small></div>' +
         '<button class="primary-button" id="admission-save" type="button">Сохранить запись</button>' +
       '</div>' +
+      '<div class="admission-comparison" id="admission-comparison"></div>' +
       '<div class="admission-records" id="admission-records"></div>' +
     '</section>' +
     '<p class="admission-disclaimer">Данные мониторинга ВШЭ и записи пользователя имеют разное назначение. Для решения о поступлении всегда сверяй требования, экзамены, квоты и актуальные конкурсные списки на официальном сайте выбранного учебного заведения.</p>' +
     '</section>';
 
   const recordsRoot = document.getElementById("admission-records");
+  const comparisonRoot = document.getElementById("admission-comparison");
   const targetSelect = document.getElementById("admission-target");
 
   function validHttpUrl(value) {
@@ -1927,6 +1929,13 @@ function renderAdmission() {
       targetOptions.map(item => '<option value="' + escapeHTML(item.id) + '">' +
         escapeHTML(item.name + " — " + (item.program || "программа не указана") + " · " + item.year + " · " + item.score + " баллов") +
       '</option>').join("");
+
+    const comparable = universities.filter(item => item && typeof item === "object" && item.program);
+    comparisonRoot.innerHTML = comparable.length
+      ? '<section class="admission-section"><div class="admission-record-heading"><h3>Сравнение сохранённых вариантов</h3><span>' + comparable.length + ' программ</span></div><div class="admission-table-wrap"><table class="admission-table"><thead><tr><th>Учебное заведение</th><th>Программа</th><th>Город</th><th>Уровень</th><th>Год</th><th>Основа</th><th>Показатель</th><th>Мест</th><th>Стоимость/год</th></tr></thead><tbody>' +
+        comparable.map(item => '<tr><th scope="row">' + escapeHTML(item.name || "—") + '</th><td>' + escapeHTML(item.program || "—") + '</td><td>' + escapeHTML(item.city || "—") + '</td><td>' + escapeHTML(item.level || "—") + '</td><td>' + escapeHTML(item.year || "—") + '</td><td>' + escapeHTML(item.form || "—") + '</td><td>' + (item.score === "" || item.score === undefined ? "—" : escapeHTML(item.score)) + '</td><td>' + (item.places || "—") + '</td><td>' + (item.tuition ? Number(item.tuition).toLocaleString("ru-RU") + " ₽" : "—") + '</td></tr>').join("") +
+        '</tbody></table></div><p class="admission-source-note">Сравниваются только записи, добавленные в этом браузере. Значения и ссылки нужно сверять с первоисточником.</p></section>'
+      : '<p class="empty-state">Добавь несколько программ, чтобы увидеть их рядом в таблице сравнения.</p>';
 
     recordsRoot.innerHTML = universities.length
       ? '<div class="admission-record-heading"><h3>Сохранённые варианты</h3><span>' + universities.length + ' записей</span></div>' +
@@ -1956,7 +1965,7 @@ function renderAdmission() {
     document.getElementById("admission-score").placeholder = isCollege ? "Например, значение из официального списка" : "Заполни по официальным данным";
     document.getElementById("admission-score-help").textContent = isCollege
       ? "Указывай средний балл аттестата только если он действительно опубликован для этой специальности и года."
-      : "Баллы последнего зачисленного на конкретную программу и основу обучения. Не путай со средним баллом ЕГЭ.";
+      : "Общий конкурсный балл последнего зачисленного на конкретную программу и основу обучения. Уточни, включены ли в него индивидуальные достижения.";
   });
 
   document.getElementById("admission-save").addEventListener("click", () => {
