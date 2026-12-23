@@ -1479,6 +1479,7 @@ a { color: var(--accent-strong); }
   font-size: 20px;
 }
 .install-banner button[hidden] { display: none; }
+.install-banner[hidden] { display: none !important; }
 @media (max-width: 650px) {
   .install-banner { align-items: flex-start; gap: 8px; }
   .install-help p { font-size: 12px; }
