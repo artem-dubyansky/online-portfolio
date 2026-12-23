@@ -2297,9 +2297,44 @@ document.addEventListener("click", event => {
     renderAdmission(); showNotice("Учебное заведение удалено из списка."); return;
   }
   const educationDelete = event.target.closest("[data-edu-delete]");
-  if (educationDelete) { const key = "navigator_education_v1"; let items = readStorage(key, []); items.splice(Number(educationDelete.dataset.eduDelete), 1); try { localStorage.setItem(key, JSON.stringify(items)); } catch { return showNotice("Не удалось обновить список.", "error"); } renderEducation(); showNotice("Курс удалён из списка."); return; }
+  if (educationDelete) {
+    const key = "navigator_education_v1";
+    const items = readStorage(key, []);
+    const index = Number(educationDelete.dataset.eduDelete);
+    if (!Array.isArray(items)) {
+      showNotice("Не удалось прочитать список курсов. Данные не изменены.", "error");
+      return;
+    }
+    if (!Number.isInteger(index) || index < 0 || index >= items.length) return;
+    items.splice(index, 1);
+    try {
+      localStorage.setItem(key, JSON.stringify(items));
+    } catch {
+      return showNotice("Не удалось обновить список.", "error");
+    }
+    renderEducation();
+    showNotice("Курс удалён из списка.");
+    return;
+  }
   const opportunityDelete = event.target.closest("[data-opp-delete]");
-  if (opportunityDelete) { const key = "navigator_opportunities_v1"; let items = readStorage(key, []); items.splice(Number(opportunityDelete.dataset.oppDelete), 1); try { localStorage.setItem(key, JSON.stringify(items)); } catch { return showNotice("Не удалось обновить каталог.", "error"); } renderOpportunities(); showNotice("Возможность удалена из каталога."); }
+  if (opportunityDelete) {
+    const key = "navigator_opportunities_v1";
+    const items = readStorage(key, []);
+    const index = Number(opportunityDelete.dataset.oppDelete);
+    if (!Array.isArray(items)) {
+      showNotice("Не удалось прочитать каталог возможностей. Данные не изменены.", "error");
+      return;
+    }
+    if (!Number.isInteger(index) || index < 0 || index >= items.length) return;
+    items.splice(index, 1);
+    try {
+      localStorage.setItem(key, JSON.stringify(items));
+    } catch {
+      return showNotice("Не удалось обновить каталог.", "error");
+    }
+    renderOpportunities();
+    showNotice("Возможность удалена из каталога.");
+  }
 });
 
 document.addEventListener("click", event => {
