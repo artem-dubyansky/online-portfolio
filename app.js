@@ -2363,23 +2363,46 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   });
 }
 
+const installBanner = document.getElementById("install-banner");
+const installButton = document.getElementById("install-button");
 let installPrompt = null;
+
+const isIOSDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isAndroidDevice = /Android/i.test(navigator.userAgent);
+const isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
+  navigator.standalone === true;
+
+function showInstallGuide() {
+  if (!isStandalone && (isIOSDevice || isAndroidDevice)) {
+    installBanner.hidden = false;
+  }
+}
 
 window.addEventListener("beforeinstallprompt", event => {
   event.preventDefault();
   installPrompt = event;
-  document.getElementById("install-banner").hidden = false;
+  installButton.hidden = false;
+  installBanner.hidden = false;
 });
 
-document.getElementById("install-button").addEventListener("click", async () => {
+window.addEventListener("appinstalled", () => {
+  installPrompt = null;
+  installBanner.hidden = true;
+});
+
+installButton.addEventListener("click", async () => {
   if (!installPrompt) return;
 
   installPrompt.prompt();
   await installPrompt.userChoice;
   installPrompt = null;
-  document.getElementById("install-banner").hidden = true;
+  installButton.hidden = true;
+  installBanner.hidden = true;
 });
 
 document.getElementById("install-close").addEventListener("click", () => {
-  document.getElementById("install-banner").hidden = true;
+  installBanner.hidden = true;
 });
+
+showInstallGuide();
