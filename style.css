@@ -1460,3 +1460,28 @@ a { color: var(--accent-strong); }
 .admission-target-result h3{margin:0;font-size:17px}
 .admission-target-result>p{margin:4px 0 8px;color:var(--muted);font-size:12px}
 @media(max-width:520px){.admission-cutoffs{grid-template-columns:1fr}}
+
+
+/* Инструкция по установке PWA на мобильных устройствах */
+.install-banner {
+  align-items: flex-start;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.install-banner-content { min-width: 0; flex: 1; }
+.install-help { display: grid; gap: 6px; margin-top: 8px; }
+.install-help p { margin: 0; font-size: 13px; line-height: 1.45; }
+.install-banner-actions { display: flex; align-items: center; gap: 8px; }
+.install-banner .install-close {
+  padding: 5px 10px;
+  color: var(--text);
+  background: transparent;
+  font-size: 20px;
+}
+.install-banner button[hidden] { display: none; }
+.install-banner[hidden] { display: none !important; }
+@media (max-width: 650px) {
+  .install-banner { align-items: flex-start; gap: 8px; }
+  .install-help p { font-size: 12px; }
+  .install-banner-actions { flex-shrink: 0; }
+}

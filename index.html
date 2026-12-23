@@ -61,11 +61,19 @@
     <span>© 2026 Навигатор будущего</span>
   </footer>
 
-  <div class="install-banner" id="install-banner" hidden>
-    <span>Установить приложение на устройство?</span>
-    <button id="install-button">Установить</button>
-    <button id="install-close" aria-label="Закрыть">×</button>
-  </div>
+  <aside class="install-banner" id="install-banner" aria-label="Установка приложения" hidden>
+    <div class="install-banner-content">
+      <strong>Добавить «Навигатор будущего» на главный экран</strong>
+      <div class="install-help" id="install-help">
+        <p><strong>iPhone и iPad:</strong> открой сайт в Safari, нажми «Поделиться» → «На экран Домой» → «Добавить».</p>
+        <p><strong>Android:</strong> открой сайт в Chrome, нажми меню ⋮ → «Установить приложение» или «Добавить на главный экран».</p>
+      </div>
+    </div>
+    <div class="install-banner-actions">
+      <button id="install-button" hidden>Установить</button>
+      <button id="install-close" class="install-close" aria-label="Закрыть">×</button>
+    </div>
+  </aside>
 
   <noscript>Для работы платформы необходимо включить JavaScript.</noscript>
 </body>
