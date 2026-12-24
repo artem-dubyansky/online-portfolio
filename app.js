@@ -1446,7 +1446,11 @@ function buildPortfolioHTML() {
     '<p class="profile-field"><strong>' + escapeHTML(label) + ':</strong> ' + escapeHTML(value || fallback || "Не заполнено") + '</p>';
   const projects = data.projects.map((item, i) =>
     '<article class="project-item"><h3>' + (i + 1) + '. ' + escapeHTML(item.title || "Проект") + '</h3><p>' +
-    escapeHTML(item.description || "Описание не добавлено.") + '</p></article>'
+    escapeHTML(item.description || "Описание не добавлено.") + '</p>' +
+    (item.result ? '<p><strong>Результат:</strong> ' + escapeHTML(item.result) + '</p>' : '') +
+    (item.skills ? '<p><strong>Навыки:</strong> ' + escapeHTML(item.skills) + '</p>' : '') +
+    (item.date ? '<p class="meta">Дата: ' + escapeHTML(item.date) + '</p>' : '') +
+    (item.photo ? '<img class="certificate" src="' + escapeHTML(item.photo) + '" alt="Результат проекта">' : '') + '</article>'
   ).join("");
   const achievements = data.achievements.map((item, i) => {
     const x = getAchievementDetails(item);
@@ -1455,6 +1459,11 @@ function buildPortfolioHTML() {
       (item.photo ? '<img class="certificate" src="' + escapeHTML(item.photo) + '" alt="Грамота или сертификат: ' + escapeHTML(x.title) + '">' : '') +
       '</article>';
   }).join("");
+  const courses = (data.courses || []).map((item, i) =>
+    '<article class="achievement-item"><h3>' + (i + 1) + '. ' + escapeHTML(item.title || "Курс или программа") + '</h3><p class="meta">' +
+    escapeHTML([item.organization, item.date].filter(Boolean).join(" · ")) + '</p>' +
+    (item.photo ? '<img class="certificate" src="' + escapeHTML(item.photo) + '" alt="Сертификат: ' + escapeHTML(item.title || "") + '">' : '') + '</article>'
+  ).join("");
 
   return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
   '<title>Портфолио ученика</title><style>' +
@@ -1466,11 +1475,12 @@ function buildPortfolioHTML() {
   'h2{font-size:17pt;color:#2457a6;margin:17mm 0 7mm;padding-bottom:3mm;border-bottom:1.5px solid #cbd8e9;page-break-after:avoid}' +
   'h3{font-size:12pt;color:#1d2938;margin:8mm 0 2mm;page-break-after:avoid}p{margin:2mm 0 4mm}.profile-field{padding:2mm 0;border-bottom:1px solid #e8edf3}' +
   '.project-item,.achievement-item{margin:5mm 0 8mm;padding-bottom:4mm;border-bottom:1px solid #e1e7ef;break-inside:avoid;page-break-inside:avoid}' +
-  '.meta{color:#687586;font-size:10pt}.certificate{display:block;max-width:100%;width:auto;height:auto;max-height:145mm;object-fit:contain;margin:5mm auto 2mm;break-inside:avoid;page-break-inside:avoid}' +
+  '.meta{color:#687586;font-size:10pt}.certificate{display:block;max-width:100%;width:auto;height:auto;max-height:145mm;object-fit:contain;margin:5mm auto 2mm;break-inside:avoid;page-break-inside:avoid}.profile-photo{max-width:42mm;max-height:50mm;object-fit:cover;margin:0 auto 8mm}' +
   '.empty{color:#687586;font-style:italic}.generated{margin-top:18mm;padding-top:4mm;border-top:1px solid #dfe5ed;color:#687586;font-size:9pt}' +
   '@page{size:A4;margin:18mm 16mm}@media print{body{max-width:none}.cover{min-height:255mm}}' +
   '</style></head><body><section class="cover"><div class="brand">Навигатор будущего</div>' +
-  '<h1>Портфолио ученика</h1><div class="cover-subtitle">Проекты, олимпиады и другие достижения</div>' +
+  (p.photo ? '<img class="profile-photo" src="' + escapeHTML(p.photo) + '" alt="Фотография ученика">' : '') +
+  '<h1>Портфолио ученика</h1><div class="cover-subtitle">Проекты, олимпиады, курсы и другие достижения</div>' +
   '<div class="cover-name">' + escapeHTML(p.name || "Имя ученика") + '</div><div class="cover-meta">' +
   escapeHTML([p.grade, p.school, p.city].filter(Boolean).join(" · ") || "Класс · Учебное заведение · Город") +
   '</div></section><section><h2>1. Сведения об ученике</h2>' +
@@ -1480,10 +1490,11 @@ function buildPortfolioHTML() {
   (projects || '<p class="empty">Проекты пока не добавлены.</p>') +
   '</section><section><h2>3. Олимпиады и достижения</h2>' +
   (achievements || '<p class="empty">Достижения пока не добавлены.</p>') +
+  '</section><section><h2>4. Курсы, программы и сертификаты</h2>' +
+  (courses || '<p class="empty">Курсы и сертификаты пока не добавлены.</p>') +
   '</section><p class="generated">Подготовлено в «Навигаторе будущего» · ' +
   new Date().toLocaleDateString("ru-RU") + '</p></body></html>';
 }
-
 function loadDocxLibrary() {
   if (window.docx && window.docx.Document && window.docx.Packer) return Promise.resolve(window.docx);
   if (window.__navigatorDocxPromise) return window.__navigatorDocxPromise;
@@ -1763,15 +1774,16 @@ function printPortfolio() {
 
 function exportPortfolioText() {
   const p = data.profile || {};
-  const lines = ["ПОРТФОЛИО УЧЕНИКА", "", `ФИО: ${p.name || "Не заполнено"}`, `Класс: ${p.grade || "Не заполнено"}`, `Школа: ${p.school || "Не заполнено"}`, `Город: ${p.city || "Не заполнено"}`, `Интересы: ${p.interests || "Не указаны"}`, `Навыки: ${p.skills || "Не указаны"}`, "", "ПРОЕКТЫ"];
-  data.projects.forEach((x,i) => lines.push(`${i+1}. ${x.title || "Проект"}`, x.description || ""));
+  const lines = ["ПОРТФОЛИО УЧЕНИКА", "", \`ФИО: \${p.name || "Не заполнено"}\`, \`Класс: \${p.grade || "Не заполнено"}\`, \`Школа: \${p.school || "Не заполнено"}\`, \`Город: \${p.city || "Не заполнено"}\`, \`Интересы: \${p.interests || "Не указаны"}\`, \`Навыки: \${p.skills || "Не указаны"}\`, "", "ПРОЕКТЫ"];
+  data.projects.forEach((x,i) => lines.push(\`\${i+1}. \${x.title || "Проект"}\`, x.description || "", x.result ? "Результат: " + x.result : "", x.skills ? "Навыки: " + x.skills : "", x.date ? "Дата: " + x.date : ""));
   lines.push("", "ОЛИМПИАДЫ, КОНКУРСЫ И ДОСТИЖЕНИЯ");
-  data.achievements.forEach((item,i) => { const x=getAchievementDetails(item); lines.push(`${i+1}. ${x.title}`, [x.subject,x.grade,x.stage,x.result,x.year].filter(Boolean).join(" · ")); });
-  const blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/plain;charset=utf-8" });
-  offerBlobDownload(blob, "portfolio-navigator-future.txt", "Текстовая версия портфолио готова.");
+  data.achievements.forEach((item,i) => { const x=getAchievementDetails(item); lines.push(\`\${i+1}. \${x.title}\`, [x.subject,x.grade,x.stage,x.result,x.year].filter(Boolean).join(" · ")); });
+  lines.push("", "КУРСЫ, ПРОГРАММЫ И СЕРТИФИКАТЫ");
+  (data.courses || []).forEach((item,i) => lines.push(\`\${i+1}. \${item.title || "Курс"}\`, [item.organization,item.date].filter(Boolean).join(" · ")));
+  const blob = new Blob(["\\ufeff" + lines.filter((line,index) => line !== "" || lines[index-1] !== "").join("\\n")], { type: "text/plain;charset=utf-8" });
+  offerBlobDownload(blob, "portfolio-navigator-future.txt", "Текстовая версия полного портфолио готова.");
   showNotice("TXT-файл подготовлен. Сохрани его по ссылке или через меню «Поделиться».");
 }
-
 function drawProjects() {
   const list = document.getElementById("project-list");
   if (!list) return;
