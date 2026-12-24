@@ -2353,6 +2353,24 @@ document.getElementById("menu-toggle").addEventListener("click", () => {
   document.getElementById("menu-toggle").setAttribute("aria-expanded", String(isOpen));
 });
 
+const navigation = document.getElementById("navigation");
+const menuToggle = document.getElementById("menu-toggle");
+function closeNavigation() {
+  navigation.classList.remove("open");
+  menuToggle.setAttribute("aria-expanded", "false");
+}
+navigation.addEventListener("click", event => {
+  if (event.target.closest("[data-page]")) closeNavigation();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeNavigation();
+});
+const desktopLayout = window.matchMedia("(min-width: 1200px)");
+if (desktopLayout.addEventListener) desktopLayout.addEventListener("change", event => {
+  if (event.matches) closeNavigation();
+});
+
+
 renderHome();
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
