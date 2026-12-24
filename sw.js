@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "navigator-future-v30";
+const CACHE_NAME = "navigator-future-v31";
 const APP_FILES = [
   "./",
   "./index.html",
