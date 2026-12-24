@@ -1494,7 +1494,7 @@ body { min-width: 320px; max-width: 100%; overflow-x: clip; }
 img, svg, video, canvas, iframe { max-width: 100%; }
 button, input, select, textarea { max-width: 100%; }
 button, a, input, select, textarea { touch-action: manipulation; }
-.main { width: min(var(--page-width, 1240px), calc(100% - 2 * var(--content-gutter))); min-width: 0; }
+.main { width: min(var(--page-width, 1240px), calc(100% - var(--content-gutter) - var(--content-gutter))); min-width: 0; }
 .header, .footer, .page, .home-hero, .home-start, .home-more, .home-interest, .home-practice, .home-portfolio, .admission-section, .form-card, .content-card { min-width: 0; }
 .header { padding-left: max(var(--content-gutter), env(safe-area-inset-left)); padding-right: max(var(--content-gutter), env(safe-area-inset-right)); }
 .logo { min-width: 0; }
