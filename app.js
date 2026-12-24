@@ -1256,16 +1256,16 @@ function renderPortfolio() {
   const profile = { city: "", school: "", interests: "", skills: "", photo: "", ...(data.profile || {}) };
   data.profile = profile;
   if (!Array.isArray(data.courses)) data.courses = [];
-  app.innerHTML = \`<section class="page">\${pageHeader("portfolio")}
+  app.innerHTML = `<section class="page">${pageHeader("portfolio")}
     <div class="form-card">
       <h2>Анкета ученика</h2>
-      <div class="form-group"><label for="profile-name">ФИО или имя для портфолио</label><input id="profile-name" maxlength="100" value="\${escapeHTML(profile.name)}"></div>
-      <div class="form-group"><label for="profile-grade">Класс или курс</label><input id="profile-grade" maxlength="30" value="\${escapeHTML(profile.grade)}"></div>
-      <div class="form-group"><label for="profile-school">Школа / учебное заведение</label><input id="profile-school" maxlength="160" value="\${escapeHTML(profile.school)}"></div>
-      <div class="form-group"><label for="profile-city">Город</label><input id="profile-city" maxlength="100" value="\${escapeHTML(profile.city)}"></div>
-      <div class="form-group"><label for="profile-interests">Интересующие направления</label><textarea id="profile-interests" maxlength="500">\${escapeHTML(profile.interests)}</textarea></div>
-      <div class="form-group"><label for="profile-skills">Навыки и дисциплины</label><textarea id="profile-skills" maxlength="500">\${escapeHTML(profile.skills)}</textarea></div>
-      <div class="form-group"><label for="profile-photo">Фотография для портфолио</label><input id="profile-photo" type="file" accept="image/*">\${profile.photo ? '<img class="certificate-preview" src="' + escapeHTML(profile.photo) + '" alt="Фото ученика">' : '<span class="muted small">Можно добавить фотографию, она сохранится вместе с анкетой.</span>'}</div>
+      <div class="form-group"><label for="profile-name">ФИО или имя для портфолио</label><input id="profile-name" maxlength="100" value="${escapeHTML(profile.name)}"></div>
+      <div class="form-group"><label for="profile-grade">Класс или курс</label><input id="profile-grade" maxlength="30" value="${escapeHTML(profile.grade)}"></div>
+      <div class="form-group"><label for="profile-school">Школа / учебное заведение</label><input id="profile-school" maxlength="160" value="${escapeHTML(profile.school)}"></div>
+      <div class="form-group"><label for="profile-city">Город</label><input id="profile-city" maxlength="100" value="${escapeHTML(profile.city)}"></div>
+      <div class="form-group"><label for="profile-interests">Интересующие направления</label><textarea id="profile-interests" maxlength="500">${escapeHTML(profile.interests)}</textarea></div>
+      <div class="form-group"><label for="profile-skills">Навыки и дисциплины</label><textarea id="profile-skills" maxlength="500">${escapeHTML(profile.skills)}</textarea></div>
+      <div class="form-group"><label for="profile-photo">Фотография для портфолио</label><input id="profile-photo" type="file" accept="image/*">${profile.photo ? '<img class="certificate-preview" src="' + escapeHTML(profile.photo) + '" alt="Фото ученика">' : '<span class="muted small">Можно добавить фотографию, она сохранится вместе с анкетой.</span>'}</div>
       <button class="primary-button" id="profile-save">Сохранить анкету</button>
     </div>
     <div class="form-card" id="project-form">
@@ -1285,7 +1285,7 @@ function renderPortfolio() {
       <input id="achievement-edit-id" type="hidden">
       <div class="form-group"><label for="achievement-title">Название олимпиады или конкурса</label><input id="achievement-title" maxlength="160" placeholder="Можно ввести своё название"></div>
       <div class="form-group"><label for="achievement-subject">Предмет / направление</label><input id="achievement-subject" list="achievement-subject-options" maxlength="100" placeholder="Выбери или введи своё"><datalist id="achievement-subject-options"><option>Математика</option><option>Физика</option><option>Информатика</option><option>Химия</option><option>Биология</option><option>Русский язык</option><option>Иностранный язык</option><option>История</option><option>Обществознание</option><option>Инженерия и технологии</option><option>Робототехника</option><option>Программирование</option><option>Другое</option></datalist></div>
-      <div class="form-group"><label for="achievement-grade">Класс участия</label><input id="achievement-grade" list="achievement-grade-options" maxlength="30" placeholder="Выбери или введи свой класс"><datalist id="achievement-grade-options">\${Array.from({length:11},(_,i)=>'<option value="' + (i+1) + ' класс">').join("")}</datalist></div>
+      <div class="form-group"><label for="achievement-grade">Класс участия</label><input id="achievement-grade" list="achievement-grade-options" maxlength="30" placeholder="Выбери или введи свой класс"><datalist id="achievement-grade-options">${Array.from({length:11},(_,i)=>'<option value="' + (i+1) + ' класс">').join("")}</datalist></div>
       <div class="form-group"><label for="achievement-stage">Этап / уровень</label><input id="achievement-stage" list="achievement-stage-options" maxlength="80" placeholder="Выбери или введи свой этап"><datalist id="achievement-stage-options"><option>Школьный</option><option>Муниципальный</option><option>Региональный</option><option>Заключительный</option><option>Всероссийский</option><option>Международный</option><option>Отборочный</option><option>Другой</option></datalist></div>
       <div class="form-group"><label for="achievement-result">Результат</label><input id="achievement-result" list="achievement-result-options" maxlength="80" placeholder="Выбери или введи свой результат"><datalist id="achievement-result-options"><option>Участник</option><option>Призёр</option><option>Победитель</option><option>Дипломант</option><option>Финалист</option><option>Лауреат</option><option>Другое</option></datalist></div>
       <div class="form-group"><label for="achievement-year">Год участия</label><input id="achievement-year" maxlength="4" inputmode="numeric" placeholder="Например: 2026"></div>
@@ -1316,7 +1316,7 @@ function renderPortfolio() {
       <button class="danger-button" id="clear-data">Удалить все данные на этом устройстве</button>
     </div>
     <p class="notice">Данные сохраняются в этом браузере на текущем устройстве. Они не отправляются на сервер и не синхронизируются. Перед очисткой данных сайта скачай резервную копию.</p>
-  </section>\`;
+  </section>`;
 
   const value = id => document.getElementById(id).value.trim();
   const filePhoto = async id => {
@@ -1357,7 +1357,7 @@ function renderPortfolio() {
     const title = value("achievement-title");
     if (!title) return showNotice("Укажи название олимпиады или конкурса.");
     const year = value("achievement-year");
-    if (year && !/^(19|20)\\d{2}$/.test(year)) return showNotice("Укажи год в формате 2026.");
+    if (year && !/^(19|20)\d{2}$/.test(year)) return showNotice("Укажи год в формате 2026.");
     let photo = "";
     try { photo = await filePhoto("achievement-photo"); }
     catch (error) { return showNotice(error.message, "error"); }
@@ -1793,29 +1793,29 @@ function printPortfolio() {
 
 function exportPortfolioText() {
   const p = data.profile || {};
-  const lines = ["ПОРТФОЛИО УЧЕНИКА", "", \`ФИО: \${p.name || "Не заполнено"}\`, \`Класс: \${p.grade || "Не заполнено"}\`, \`Школа: \${p.school || "Не заполнено"}\`, \`Город: \${p.city || "Не заполнено"}\`, \`Интересы: \${p.interests || "Не указаны"}\`, \`Навыки: \${p.skills || "Не указаны"}\`, "", "ПРОЕКТЫ"];
-  data.projects.forEach((x,i) => lines.push(\`\${i+1}. \${x.title || "Проект"}\`, x.description || "", x.result ? "Результат: " + x.result : "", x.skills ? "Навыки: " + x.skills : "", x.date ? "Дата: " + x.date : ""));
+  const lines = ["ПОРТФОЛИО УЧЕНИКА", "", `ФИО: ${p.name || "Не заполнено"}`, `Класс: ${p.grade || "Не заполнено"}`, `Школа: ${p.school || "Не заполнено"}`, `Город: ${p.city || "Не заполнено"}`, `Интересы: ${p.interests || "Не указаны"}`, `Навыки: ${p.skills || "Не указаны"}`, "", "ПРОЕКТЫ"];
+  data.projects.forEach((x,i) => lines.push(`${i+1}. ${x.title || "Проект"}`, x.description || "", x.result ? "Результат: " + x.result : "", x.skills ? "Навыки: " + x.skills : "", x.date ? "Дата: " + x.date : ""));
   lines.push("", "ОЛИМПИАДЫ, КОНКУРСЫ И ДОСТИЖЕНИЯ");
-  data.achievements.forEach((item,i) => { const x=getAchievementDetails(item); lines.push(\`\${i+1}. \${x.title}\`, [x.subject,x.grade,x.stage,x.result,x.year].filter(Boolean).join(" · ")); });
+  data.achievements.forEach((item,i) => { const x=getAchievementDetails(item); lines.push(`${i+1}. ${x.title}`, [x.subject,x.grade,x.stage,x.result,x.year].filter(Boolean).join(" · ")); });
   lines.push("", "КУРСЫ, ПРОГРАММЫ И СЕРТИФИКАТЫ");
-  (data.courses || []).forEach((item,i) => lines.push(\`\${i+1}. \${item.title || "Курс"}\`, [item.organization,item.date].filter(Boolean).join(" · ")));
-  const blob = new Blob(["\\ufeff" + lines.filter((line,index) => line !== "" || lines[index-1] !== "").join("\\n")], { type: "text/plain;charset=utf-8" });
+  (data.courses || []).forEach((item,i) => lines.push(`${i+1}. ${item.title || "Курс"}`, [item.organization,item.date].filter(Boolean).join(" · ")));
+  const blob = new Blob(["\ufeff" + lines.filter((line,index) => line !== "" || lines[index-1] !== "").join("\n")], { type: "text/plain;charset=utf-8" });
   offerBlobDownload(blob, "portfolio-navigator-future.txt", "Текстовая версия полного портфолио готова.");
   showNotice("TXT-файл подготовлен. Сохрани его по ссылке или через меню «Поделиться».");
 }
 function drawProjects() {
   const list = document.getElementById("project-list");
   if (!list) return;
-  list.innerHTML = data.projects.length ? data.projects.map(item => \`
+  list.innerHTML = data.projects.length ? data.projects.map(item => `
     <article class="content-card">
-      <h3>\${escapeHTML(item.title || "Проект")}</h3>
-      <p>\${escapeHTML(item.description || "Описание не добавлено.")}</p>
-      \${item.result ? '<p><strong>Результат:</strong> ' + escapeHTML(item.result) + '</p>' : ''}
-      \${item.skills ? '<p><strong>Навыки:</strong> ' + escapeHTML(item.skills) + '</p>' : ''}
-      \${item.date ? '<p class="muted small">Дата: ' + escapeHTML(item.date) + '</p>' : ''}
-      \${item.photo ? '<img class="certificate-preview" src="' + escapeHTML(item.photo) + '" alt="Изображение результата проекта">' : ''}
-      <div class="row wrap"><button class="secondary-button" data-project-edit="\${escapeHTML(item.id || "")}">Редактировать</button><button class="danger-button" data-project-delete="\${escapeHTML(item.id || "")}">Удалить</button></div>
-    </article>\`).join("") : \`<p class="empty-state">Проектов пока нет. Добавь первый проект, исследование или практическую работу.</p>\`;
+      <h3>${escapeHTML(item.title || "Проект")}</h3>
+      <p>${escapeHTML(item.description || "Описание не добавлено.")}</p>
+      ${item.result ? '<p><strong>Результат:</strong> ' + escapeHTML(item.result) + '</p>' : ''}
+      ${item.skills ? '<p><strong>Навыки:</strong> ' + escapeHTML(item.skills) + '</p>' : ''}
+      ${item.date ? '<p class="muted small">Дата: ' + escapeHTML(item.date) + '</p>' : ''}
+      ${item.photo ? '<img class="certificate-preview" src="' + escapeHTML(item.photo) + '" alt="Изображение результата проекта">' : ''}
+      <div class="row wrap"><button class="secondary-button" data-project-edit="${escapeHTML(item.id || "")}">Редактировать</button><button class="danger-button" data-project-delete="${escapeHTML(item.id || "")}">Удалить</button></div>
+    </article>`).join("") : `<p class="empty-state">Проектов пока нет. Добавь первый проект, исследование или практическую работу.</p>`;
 }
 
 function drawAchievements() {
@@ -1823,25 +1823,25 @@ function drawAchievements() {
   if (!list) return;
   list.innerHTML = data.achievements.length ? data.achievements.map(item => {
     const x = getAchievementDetails(item);
-    return \`<article class="content-card">
-      <h3>\${escapeHTML(x.title)}</h3>
-      <p>\${escapeHTML([x.subject,x.grade,x.stage,x.result,x.year].filter(Boolean).join(" · "))}</p>
-      \${item.photo ? \`<img class="certificate-preview" src="\${escapeHTML(item.photo)}" alt="Фото грамоты">\` : '<p class="muted small">Фото грамоты не приложено.</p>'}
-      <div class="row wrap"><button class="secondary-button" data-achievement-edit="\${escapeHTML(item.id || "")}">Редактировать</button><button class="danger-button" data-achievement-delete="\${escapeHTML(item.id || "")}">Удалить</button></div>
-    </article>\`;
-  }).join("") : \`<p class="empty-state">Достижений пока нет.</p>\`;
+    return `<article class="content-card">
+      <h3>${escapeHTML(x.title)}</h3>
+      <p>${escapeHTML([x.subject,x.grade,x.stage,x.result,x.year].filter(Boolean).join(" · "))}</p>
+      ${item.photo ? `<img class="certificate-preview" src="${escapeHTML(item.photo)}" alt="Фото грамоты">` : '<p class="muted small">Фото грамоты не приложено.</p>'}
+      <div class="row wrap"><button class="secondary-button" data-achievement-edit="${escapeHTML(item.id || "")}">Редактировать</button><button class="danger-button" data-achievement-delete="${escapeHTML(item.id || "")}">Удалить</button></div>
+    </article>`;
+  }).join("") : `<p class="empty-state">Достижений пока нет.</p>`;
 }
 
 function drawCourses() {
   const list = document.getElementById("course-list");
   if (!list) return;
-  list.innerHTML = data.courses.length ? data.courses.map(item => \`
+  list.innerHTML = data.courses.length ? data.courses.map(item => `
     <article class="content-card">
-      <h3>\${escapeHTML(item.title || "Курс или программа")}</h3>
-      <p>\${escapeHTML([item.organization, item.date].filter(Boolean).join(" · ") || "Дополнительные сведения не указаны.")}</p>
-      \${item.photo ? '<img class="certificate-preview" src="' + escapeHTML(item.photo) + '" alt="Фото сертификата">' : ''}
-      <div class="row wrap"><button class="secondary-button" data-course-edit="\${escapeHTML(item.id || "")}">Редактировать</button><button class="danger-button" data-course-delete="\${escapeHTML(item.id || "")}">Удалить</button></div>
-    </article>\`).join("") : \`<p class="empty-state">Курсы и сертификаты пока не добавлены.</p>\`;
+      <h3>${escapeHTML(item.title || "Курс или программа")}</h3>
+      <p>${escapeHTML([item.organization, item.date].filter(Boolean).join(" · ") || "Дополнительные сведения не указаны.")}</p>
+      ${item.photo ? '<img class="certificate-preview" src="' + escapeHTML(item.photo) + '" alt="Фото сертификата">' : ''}
+      <div class="row wrap"><button class="secondary-button" data-course-edit="${escapeHTML(item.id || "")}">Редактировать</button><button class="danger-button" data-course-delete="${escapeHTML(item.id || "")}">Удалить</button></div>
+    </article>`).join("") : `<p class="empty-state">Курсы и сертификаты пока не добавлены.</p>`;
 }
 
 function renderOpportunities() {
