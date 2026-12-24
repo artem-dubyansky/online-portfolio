@@ -1389,6 +1389,9 @@ function renderPortfolio() {
     renderPortfolio();
   });
 
+  document.getElementById("project-cancel-edit").addEventListener("click", () => renderPortfolio());
+  document.getElementById("achievement-cancel-edit").addEventListener("click", () => renderPortfolio());
+  document.getElementById("course-cancel-edit").addEventListener("click", () => renderPortfolio());
   document.getElementById("portfolio-word").addEventListener("click", exportPortfolioWord);
   document.getElementById("portfolio-pdf").addEventListener("click", printPortfolio);
   document.getElementById("portfolio-text").addEventListener("click", exportPortfolioText);
@@ -1772,13 +1775,16 @@ function exportPortfolioText() {
 function drawProjects() {
   const list = document.getElementById("project-list");
   if (!list) return;
-
-  list.innerHTML = data.projects.length ? data.projects.map(item => `
+  list.innerHTML = data.projects.length ? data.projects.map(item => \`
     <article class="content-card">
-      <h3>${escapeHTML(item.title)}</h3>
-      <p>${escapeHTML(item.description)}</p>
-      <button class="danger-button" data-project-delete="${item.id}">Удалить</button>
-    </article>`).join("") : `<p class="empty-state">Проектов пока нет.</p>`;
+      <h3>\${escapeHTML(item.title || "Проект")}</h3>
+      <p>\${escapeHTML(item.description || "Описание не добавлено.")}</p>
+      \${item.result ? '<p><strong>Результат:</strong> ' + escapeHTML(item.result) + '</p>' : ''}
+      \${item.skills ? '<p><strong>Навыки:</strong> ' + escapeHTML(item.skills) + '</p>' : ''}
+      \${item.date ? '<p class="muted small">Дата: ' + escapeHTML(item.date) + '</p>' : ''}
+      \${item.photo ? '<img class="certificate-preview" src="' + escapeHTML(item.photo) + '" alt="Изображение результата проекта">' : ''}
+      <div class="row wrap"><button class="secondary-button" data-project-edit="\${escapeHTML(item.id || "")}">Редактировать</button><button class="danger-button" data-project-delete="\${escapeHTML(item.id || "")}">Удалить</button></div>
+    </article>\`).join("") : \`<p class="empty-state">Проектов пока нет. Добавь первый проект, исследование или практическую работу.</p>\`;
 }
 
 function drawAchievements() {
@@ -1786,13 +1792,25 @@ function drawAchievements() {
   if (!list) return;
   list.innerHTML = data.achievements.length ? data.achievements.map(item => {
     const x = getAchievementDetails(item);
-    return `<article class="content-card">
-      <h3>${escapeHTML(x.title)}</h3>
-      <p>${escapeHTML([x.subject,x.grade,x.stage,x.result,x.year].filter(Boolean).join(" · "))}</p>
-      ${item.photo ? `<img class="certificate-preview" src="${escapeHTML(item.photo)}" alt="Фото грамоты">` : '<p class="muted small">Фото грамоты не приложено.</p>'}
-      <button class="danger-button" data-achievement-delete="${escapeHTML(item.id || "")}">Удалить</button>
-    </article>`;
-  }).join("") : `<p class="empty-state">Достижений пока нет.</p>`;
+    return \`<article class="content-card">
+      <h3>\${escapeHTML(x.title)}</h3>
+      <p>\${escapeHTML([x.subject,x.grade,x.stage,x.result,x.year].filter(Boolean).join(" · "))}</p>
+      \${item.photo ? \`<img class="certificate-preview" src="\${escapeHTML(item.photo)}" alt="Фото грамоты">\` : '<p class="muted small">Фото грамоты не приложено.</p>'}
+      <div class="row wrap"><button class="secondary-button" data-achievement-edit="\${escapeHTML(item.id || "")}">Редактировать</button><button class="danger-button" data-achievement-delete="\${escapeHTML(item.id || "")}">Удалить</button></div>
+    </article>\`;
+  }).join("") : \`<p class="empty-state">Достижений пока нет.</p>\`;
+}
+
+function drawCourses() {
+  const list = document.getElementById("course-list");
+  if (!list) return;
+  list.innerHTML = data.courses.length ? data.courses.map(item => \`
+    <article class="content-card">
+      <h3>\${escapeHTML(item.title || "Курс или программа")}</h3>
+      <p>\${escapeHTML([item.organization, item.date].filter(Boolean).join(" · ") || "Дополнительные сведения не указаны.")}</p>
+      \${item.photo ? '<img class="certificate-preview" src="' + escapeHTML(item.photo) + '" alt="Фото сертификата">' : ''}
+      <div class="row wrap"><button class="secondary-button" data-course-edit="\${escapeHTML(item.id || "")}">Редактировать</button><button class="danger-button" data-course-delete="\${escapeHTML(item.id || "")}">Удалить</button></div>
+    </article>\`).join("") : \`<p class="empty-state">Курсы и сертификаты пока не добавлены.</p>\`;
 }
 
 function renderOpportunities() {
@@ -2295,6 +2313,63 @@ document.addEventListener("click", event => {
     if (!saveData()) { data.route = previous; return; }
     drawRoute();
     showNotice("Шаг удалён из маршрута.");
+    return;
+  }
+
+  const projectEdit = event.target.closest("[data-project-edit]");
+  if (projectEdit) {
+    const item = data.projects.find(x => x.id === projectEdit.dataset.projectEdit);
+    if (!item) return;
+    document.getElementById("project-edit-id").value = item.id;
+    document.getElementById("project-title").value = item.title || "";
+    document.getElementById("project-description").value = item.description || "";
+    document.getElementById("project-result").value = item.result || "";
+    document.getElementById("project-skills").value = item.skills || "";
+    document.getElementById("project-date").value = item.date || "";
+    document.getElementById("project-add").textContent = "Сохранить изменения";
+    document.getElementById("project-cancel-edit").hidden = false;
+    document.getElementById("project-form").scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+
+  const achievementEdit = event.target.closest("[data-achievement-edit]");
+  if (achievementEdit) {
+    const item = data.achievements.find(x => x.id === achievementEdit.dataset.achievementEdit);
+    if (!item) return;
+    document.getElementById("achievement-edit-id").value = item.id;
+    document.getElementById("achievement-title").value = item.title || "";
+    document.getElementById("achievement-subject").value = item.subject || "";
+    document.getElementById("achievement-grade").value = item.grade || "";
+    document.getElementById("achievement-stage").value = item.stage || "";
+    document.getElementById("achievement-result").value = item.result || "";
+    document.getElementById("achievement-year").value = item.year || "";
+    document.getElementById("achievement-add").textContent = "Сохранить изменения";
+    document.getElementById("achievement-cancel-edit").hidden = false;
+    document.getElementById("achievement-form").scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+
+  const courseEdit = event.target.closest("[data-course-edit]");
+  if (courseEdit) {
+    const item = data.courses.find(x => x.id === courseEdit.dataset.courseEdit);
+    if (!item) return;
+    document.getElementById("course-edit-id").value = item.id;
+    document.getElementById("course-title").value = item.title || "";
+    document.getElementById("course-organization").value = item.organization || "";
+    document.getElementById("course-date").value = item.date || "";
+    document.getElementById("course-add").textContent = "Сохранить изменения";
+    document.getElementById("course-cancel-edit").hidden = false;
+    document.getElementById("course-form").scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+
+  const courseDelete = event.target.closest("[data-course-delete]");
+  if (courseDelete) {
+    const previous = data.courses.slice();
+    data.courses = data.courses.filter(x => x.id !== courseDelete.dataset.courseDelete);
+    if (!saveData()) { data.courses = previous; return; }
+    drawCourses();
+    showNotice("Курс или сертификат удалён.");
     return;
   }
 
