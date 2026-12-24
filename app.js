@@ -1549,6 +1549,34 @@ function dataUrlToBytes(dataUrl) {
   return bytes;
 }
 
+async function appendPortfolioDocxImage(docx, children, dataUrl, label) {
+  if (!dataUrl) return;
+  try {
+    const bytes = dataUrlToBytes(dataUrl);
+    const image = new Image();
+    const dimensions = await new Promise((resolve, reject) => {
+      image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
+      image.onerror = reject;
+      image.src = dataUrl;
+    });
+    const scale = Math.min(1, 500 / dimensions.width, 620 / dimensions.height);
+    children.push(new docx.Paragraph({
+      alignment: docx.AlignmentType.CENTER,
+      spacing: { before: 80, after: 220 },
+      children: [new docx.ImageRun({
+        data: bytes,
+        transformation: {
+          width: Math.max(1, Math.round(dimensions.width * scale)),
+          height: Math.max(1, Math.round(dimensions.height * scale))
+        }
+      })]
+    }));
+  } catch (error) {
+    console.warn("Не удалось добавить изображение в DOCX:", label, error);
+    children.push(wordParagraph(docx, "Не удалось включить изображение: " + (label || "файл"), { color: "687586" }));
+  }
+}
+
 async function createPortfolioDocx() {
   const docx = await loadDocxLibrary();
   const p = data.profile || {};
@@ -1575,12 +1603,19 @@ async function createPortfolioDocx() {
     }));
   });
 
+  await appendPortfolioDocxImage(docx, children, p.photo, "Фотография ученика");
+
   children.push(wordHeading(docx, "2. Проекты и работы"));
   if (!data.projects.length) children.push(wordParagraph(docx, "Проекты пока не добавлены.", { color: "687586" }));
-  data.projects.forEach((item, index) => {
+  for (let index = 0; index < data.projects.length; index++) {
+    const item = data.projects[index];
     children.push(wordParagraph(docx, (index + 1) + ". " + (item.title || "Проект"), { bold: true, color: "1D2938", after: 70 }));
-    children.push(wordParagraph(docx, item.description || "Описание не добавлено.", { after: 220 }));
-  });
+    children.push(wordParagraph(docx, item.description || "Описание не добавлено.", { after: 100 }));
+    if (item.result) children.push(wordParagraph(docx, "Результат: " + item.result, { after: 70 }));
+    if (item.skills) children.push(wordParagraph(docx, "Навыки: " + item.skills, { after: 70 }));
+    if (item.date) children.push(wordParagraph(docx, "Дата: " + item.date, { color: "687586", after: 70 }));
+    await appendPortfolioDocxImage(docx, children, item.photo, "Результат проекта");
+  }
 
   children.push(wordHeading(docx, "3. Олимпиады и достижения"));
   if (!data.achievements.length) children.push(wordParagraph(docx, "Достижения пока не добавлены.", { color: "687586" }));
@@ -1589,32 +1624,16 @@ async function createPortfolioDocx() {
     const x = getAchievementDetails(item);
     children.push(wordParagraph(docx, (index + 1) + ". " + x.title, { bold: true, color: "1D2938", after: 70 }));
     children.push(wordParagraph(docx, [x.subject, x.grade, x.stage, x.result, x.year].filter(Boolean).join(" · "), { color: "687586", after: 100 }));
-    if (item.photo) {
-      try {
-        const bytes = dataUrlToBytes(item.photo);
-        const image = new Image();
-        const dimensions = await new Promise((resolve, reject) => {
-          image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
-          image.onerror = reject;
-          image.src = item.photo;
-        });
-        const scale = Math.min(1, 500 / dimensions.width, 620 / dimensions.height);
-        children.push(new docx.Paragraph({
-          alignment: docx.AlignmentType.CENTER,
-          spacing: { before: 80, after: 220 },
-          children: [new docx.ImageRun({
-            data: bytes,
-            transformation: {
-              width: Math.max(1, Math.round(dimensions.width * scale)),
-              height: Math.max(1, Math.round(dimensions.height * scale))
-            }
-          })]
-        }));
-      } catch (error) {
-        console.warn("Не удалось добавить изображение достижения в DOCX:", error);
-        children.push(wordParagraph(docx, "Изображение документа не удалось включить в файл.", { color: "687586" }));
-      }
-    }
+    await appendPortfolioDocxImage(docx, children, item.photo, "Грамота или диплом");
+  }
+
+  children.push(wordHeading(docx, "4. Курсы, программы и сертификаты"));
+  if (!(data.courses || []).length) children.push(wordParagraph(docx, "Курсы и сертификаты пока не добавлены.", { color: "687586" }));
+  for (let index = 0; index < (data.courses || []).length; index++) {
+    const item = data.courses[index];
+    children.push(wordParagraph(docx, (index + 1) + ". " + (item.title || "Курс или программа"), { bold: true, color: "1D2938", after: 70 }));
+    children.push(wordParagraph(docx, [item.organization, item.date].filter(Boolean).join(" · "), { color: "687586", after: 100 }));
+    await appendPortfolioDocxImage(docx, children, item.photo, "Сертификат курса");
   }
 
   children.push(wordParagraph(docx, "Подготовлено в «Навигаторе будущего» · " + new Date().toLocaleDateString("ru-RU"), { size: 18, color: "687586", after: 0 }));
