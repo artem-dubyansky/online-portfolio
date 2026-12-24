@@ -7,6 +7,7 @@ const defaultData = {
   profile: { name: "", grade: "" },
   projects: [],
   achievements: [],
+  courses: [],
   route: [],
   testResult: null
 };
@@ -22,6 +23,7 @@ function loadData() {
       profile: { ...defaultData.profile, ...(saved.profile || {}) },
       projects: Array.isArray(saved.projects) ? saved.projects : [],
       achievements: Array.isArray(saved.achievements) ? saved.achievements : [],
+      courses: Array.isArray(saved.courses) ? saved.courses : [],
       route: Array.isArray(saved.route) ? saved.route : []
     };
   } catch {
@@ -1251,8 +1253,9 @@ function drawRoute() {
 }
 
 function renderPortfolio() {
-  const profile = { city: "", school: "", interests: "", skills: "", ...(data.profile || {}) };
+  const profile = { city: "", school: "", interests: "", skills: "", photo: "", ...(data.profile || {}) };
   data.profile = profile;
+  if (!Array.isArray(data.courses)) data.courses = [];
   app.innerHTML = `<section class="page">${pageHeader("portfolio")}
     <div class="form-card">
       <h2>Анкета ученика</h2>
@@ -1262,87 +1265,133 @@ function renderPortfolio() {
       <div class="form-group"><label for="profile-city">Город</label><input id="profile-city" maxlength="100" value="${escapeHTML(profile.city)}"></div>
       <div class="form-group"><label for="profile-interests">Интересующие направления</label><textarea id="profile-interests" maxlength="500">${escapeHTML(profile.interests)}</textarea></div>
       <div class="form-group"><label for="profile-skills">Навыки и дисциплины</label><textarea id="profile-skills" maxlength="500">${escapeHTML(profile.skills)}</textarea></div>
+      <div class="form-group"><label for="profile-photo">Фотография для портфолио</label><input id="profile-photo" type="file" accept="image/*">${profile.photo ? '<img class="certificate-preview" src="' + escapeHTML(profile.photo) + '" alt="Фото ученика">' : '<span class="muted small">Можно добавить фотографию, она сохранится вместе с анкетой.</span>'}</div>
       <button class="primary-button" id="profile-save">Сохранить анкету</button>
     </div>
-    <div class="form-card">
-      <h2>Добавить проект</h2>
-      <div class="form-group"><label for="project-title">Название проекта</label><input id="project-title" maxlength="100"></div>
-      <div class="form-group"><label for="project-description">Описание и личный вклад</label><textarea id="project-description" maxlength="1500"></textarea></div>
-      <button class="primary-button" id="project-add">Добавить проект</button><div id="project-list"></div>
+    <div class="form-card" id="project-form">
+      <h2>Проекты и практические работы</h2>
+      <input id="project-edit-id" type="hidden">
+      <div class="form-group"><label for="project-title">Название проекта</label><input id="project-title" maxlength="140"></div>
+      <div class="form-group"><label for="project-description">Описание, цель и личный вклад</label><textarea id="project-description" maxlength="2500"></textarea></div>
+      <div class="form-group"><label for="project-result">Результат / что получилось</label><textarea id="project-result" maxlength="1200"></textarea></div>
+      <div class="form-group"><label for="project-skills">Какие навыки и инструменты использовал</label><input id="project-skills" maxlength="500" placeholder="Например: Python, 3D-моделирование, командная работа"></div>
+      <div class="form-group"><label for="project-date">Дата или год выполнения</label><input id="project-date" maxlength="40" placeholder="Например: 2026"></div>
+      <div class="form-group"><label for="project-photo">Фото / изображение результата</label><input id="project-photo" type="file" accept="image/*"><span class="muted small">Можно приложить фотографию макета, скриншот или изображение результата.</span></div>
+      <div class="row wrap"><button class="primary-button" id="project-add">Добавить проект</button><button class="secondary-button" id="project-cancel-edit" type="button" hidden>Отменить редактирование</button></div>
+      <div id="project-list"></div>
     </div>
-    <div class="form-card">
-      <h2>Олимпиады, конкурсы и грамоты</h2>
+    <div class="form-card" id="achievement-form">
+      <h2>Олимпиады, конкурсы и достижения</h2>
+      <input id="achievement-edit-id" type="hidden">
       <div class="form-group"><label for="achievement-title">Название олимпиады или конкурса</label><input id="achievement-title" maxlength="160" placeholder="Можно ввести своё название"></div>
-      <div class="form-group"><label for="achievement-subject">Предмет / направление</label><select id="achievement-subject">
-        <option>Математика</option><option>Физика</option><option>Информатика</option><option>Химия</option><option>Биология</option><option>Русский язык</option><option>Иностранный язык</option><option>История</option><option>Обществознание</option><option>Инженерия и технологии</option><option>Другое</option></select></div>
-      <div class="form-group"><label for="achievement-grade">Класс участия</label><select id="achievement-grade">${Array.from({length:11},(_,i)=>`<option>${i+1} класс</option>`).join("")}</select></div>
-      <div class="form-group"><label for="achievement-stage">Этап</label><select id="achievement-stage"><option>Школьный</option><option>Муниципальный</option><option>Региональный</option><option>Заключительный</option><option>Отборочный</option><option>Другой</option></select></div>
-      <div class="form-group"><label for="achievement-result">Результат</label><select id="achievement-result"><option>Участник</option><option>Призёр</option><option>Победитель</option><option>Дипломант</option><option>Другое</option></select></div>
+      <div class="form-group"><label for="achievement-subject">Предмет / направление</label><input id="achievement-subject" list="achievement-subject-options" maxlength="100" placeholder="Выбери или введи своё"><datalist id="achievement-subject-options"><option>Математика</option><option>Физика</option><option>Информатика</option><option>Химия</option><option>Биология</option><option>Русский язык</option><option>Иностранный язык</option><option>История</option><option>Обществознание</option><option>Инженерия и технологии</option><option>Робототехника</option><option>Программирование</option><option>Другое</option></datalist></div>
+      <div class="form-group"><label for="achievement-grade">Класс участия</label><input id="achievement-grade" list="achievement-grade-options" maxlength="30" placeholder="Выбери или введи свой класс"><datalist id="achievement-grade-options">${Array.from({length:11},(_,i)=>'<option value="' + (i+1) + ' класс">').join("")}</datalist></div>
+      <div class="form-group"><label for="achievement-stage">Этап / уровень</label><input id="achievement-stage" list="achievement-stage-options" maxlength="80" placeholder="Выбери или введи свой этап"><datalist id="achievement-stage-options"><option>Школьный</option><option>Муниципальный</option><option>Региональный</option><option>Заключительный</option><option>Всероссийский</option><option>Международный</option><option>Отборочный</option><option>Другой</option></datalist></div>
+      <div class="form-group"><label for="achievement-result">Результат</label><input id="achievement-result" list="achievement-result-options" maxlength="80" placeholder="Выбери или введи свой результат"><datalist id="achievement-result-options"><option>Участник</option><option>Призёр</option><option>Победитель</option><option>Дипломант</option><option>Финалист</option><option>Лауреат</option><option>Другое</option></datalist></div>
       <div class="form-group"><label for="achievement-year">Год участия</label><input id="achievement-year" maxlength="4" inputmode="numeric" placeholder="Например: 2026"></div>
-      <div class="form-group"><label for="achievement-photo">Фото грамоты или диплома</label><input id="achievement-photo" type="file" accept="image/*"><span class="muted small">Изображение будет уменьшено перед сохранением. Храни также оригинал отдельно.</span></div>
-      <button class="primary-button" id="achievement-add">Сохранить достижение</button><div id="achievement-list"></div>
+      <div class="form-group"><label for="achievement-photo">Фото грамоты, диплома или сертификата</label><input id="achievement-photo" type="file" accept="image/*"><span class="muted small">Изображение будет уменьшено перед сохранением.</span></div>
+      <div class="row wrap"><button class="primary-button" id="achievement-add">Сохранить достижение</button><button class="secondary-button" id="achievement-cancel-edit" type="button" hidden>Отменить редактирование</button></div>
+      <div id="achievement-list"></div>
+    </div>
+    <div class="form-card" id="course-form">
+      <h2>Курсы, программы и сертификаты</h2>
+      <input id="course-edit-id" type="hidden">
+      <div class="form-group"><label for="course-title">Название курса или программы</label><input id="course-title" maxlength="160"></div>
+      <div class="form-group"><label for="course-organization">Организатор / образовательная площадка</label><input id="course-organization" maxlength="160"></div>
+      <div class="form-group"><label for="course-date">Дата или год завершения</label><input id="course-date" maxlength="40" placeholder="Например: 2026"></div>
+      <div class="form-group"><label for="course-photo">Фото сертификата</label><input id="course-photo" type="file" accept="image/*"></div>
+      <div class="row wrap"><button class="primary-button" id="course-add">Добавить курс / сертификат</button><button class="secondary-button" id="course-cancel-edit" type="button" hidden>Отменить редактирование</button></div>
+      <div id="course-list"></div>
     </div>
     <div class="form-card">
-      <h2>Экспорт портфолио</h2>
-      <p class="muted small">Word можно скачать или отправить через системное меню «Поделиться». Для PDF откроется печать этой страницы: выбери «Сохранить как PDF» (на iPhone — значок «Поделиться» в окне печати, затем «Сохранить в Файлы»). В документ попадут анкета, проекты, достижения и фотографии грамот.</p>
+      <h2>Экспорт и сохранение портфолио</h2>
+      <p class="muted small">Word — редактируемый документ. PDF — через окно печати. В документы включаются анкета, проекты, олимпиады, курсы и приложенные изображения. TXT — текстовая версия. JSON — резервная копия для переноса или восстановления данных.</p>
       <div class="export-actions">
         <button class="primary-button" id="portfolio-word">Подготовить Word (.docx)</button>
         <button class="secondary-button" id="portfolio-pdf">Подготовить PDF</button>
         <div id="portfolio-export-result" class="portfolio-export-result" aria-live="polite"></div>
         <button class="secondary-button" id="portfolio-text">Скачать текст портфолио (TXT)</button>
-        <button class="secondary-button" id="export-data">Скачать техническую резервную копию (JSON)</button>
+        <button class="secondary-button" id="export-data">Скачать резервную копию (JSON)</button>
       </div>
       <button class="danger-button" id="clear-data">Удалить все данные на этом устройстве</button>
     </div>
-    <p class="notice">Данные сохраняются в этом браузере на текущем устройстве. Они не отправляются на сервер и не синхронизируются. Если очистить данные сайта, локальная копия может быть потеряна — регулярно скачивай резервный файл.</p>
+    <p class="notice">Данные сохраняются в этом браузере на текущем устройстве. Они не отправляются на сервер и не синхронизируются. Перед очисткой данных сайта скачай резервную копию.</p>
   </section>`;
-  document.getElementById("profile-save").addEventListener("click", () => {
+
+  const value = id => document.getElementById(id).value.trim();
+  const filePhoto = async id => {
+    const file = document.getElementById(id).files?.[0];
+    if (!file) return "";
+    if (!file.type.startsWith("image/")) throw new Error("Выбери файл изображения.");
+    if (file.size > 8 * 1024 * 1024) throw new Error("Файл слишком большой. Выбери изображение до 8 МБ.");
+    return compressCertificateImage(file);
+  };
+  document.getElementById("profile-save").addEventListener("click", async () => {
+    let photo = profile.photo || "";
+    try { photo = (await filePhoto("profile-photo")) || photo; }
+    catch (error) { return showNotice(error.message, "error"); }
     data.profile = {
-      name: document.getElementById("profile-name").value.trim(),
-      grade: document.getElementById("profile-grade").value.trim(),
-      school: document.getElementById("profile-school").value.trim(),
-      city: document.getElementById("profile-city").value.trim(),
-      interests: document.getElementById("profile-interests").value.trim(),
-      skills: document.getElementById("profile-skills").value.trim()
+      name: value("profile-name"), grade: value("profile-grade"), school: value("profile-school"),
+      city: value("profile-city"), interests: value("profile-interests"), skills: value("profile-skills"), photo
     };
-    if (saveData()) showNotice("Анкета сохранена.");
+    if (saveData()) { showNotice("Анкета сохранена."); renderPortfolio(); }
   });
-  document.getElementById("project-add").addEventListener("click", () => {
-    const title = document.getElementById("project-title").value.trim();
-    const description = document.getElementById("project-description").value.trim();
+
+  document.getElementById("project-add").addEventListener("click", async () => {
+    const title = value("project-title");
     if (!title) return showNotice("Укажи название проекта.");
-    data.projects.push({ id: createId(), title, description });
-    if (!saveData()) { data.projects.pop(); return; }
-    drawProjects(); document.getElementById("project-title").value = ""; document.getElementById("project-description").value = "";
-    showNotice("Проект добавлен в портфолио.");
-  });
-  document.getElementById("achievement-add").addEventListener("click", async () => {
-    const title = document.getElementById("achievement-title").value.trim();
-    if (!title) return showNotice("Укажи название олимпиады или конкурса.");
-    const file = document.getElementById("achievement-photo").files[0];
     let photo = "";
-    if (file) {
-      if (!file.type.startsWith("image/")) return showNotice("Выбери файл изображения.");
-      if (file.size > 8 * 1024 * 1024) return showNotice("Файл слишком большой. Выбери изображение до 8 МБ.");
-      try { photo = await compressCertificateImage(file); }
-      catch { return showNotice("Не удалось обработать изображение. Попробуй другой файл."); }
-    }
-    const year = document.getElementById("achievement-year").value.trim();
-    if (year && !/^(19|20)\d{2}$/.test(year)) return showNotice("Укажи год в формате 2026.");
-    const item = {
-      id: createId(), title,
-      subject: document.getElementById("achievement-subject").value,
-      grade: document.getElementById("achievement-grade").value,
-      stage: document.getElementById("achievement-stage").value,
-      result: document.getElementById("achievement-result").value,
-      year, photo
-    };
-    data.achievements.push(item);
-    if (!saveData()) { data.achievements.pop(); return; }
-    ["achievement-title","achievement-year","achievement-photo"].forEach(id => document.getElementById(id).value = "");
-    drawAchievements();
-    showNotice("Достижение добавлено в портфолио.");
+    try { photo = await filePhoto("project-photo"); }
+    catch (error) { return showNotice(error.message, "error"); }
+    const id = value("project-edit-id");
+    const item = { id: id || createId(), title, description: value("project-description"), result: value("project-result"), skills: value("project-skills"), date: value("project-date"), photo: photo || (data.projects.find(x => x.id === id)?.photo || "") };
+    const previous = data.projects.slice();
+    if (id) data.projects = data.projects.map(x => x.id === id ? item : x);
+    else data.projects.push(item);
+    if (!saveData()) { data.projects = previous; return; }
+    showNotice(id ? "Изменения проекта сохранены." : "Проект добавлен в портфолио.");
+    renderPortfolio();
   });
+
+  document.getElementById("achievement-add").addEventListener("click", async () => {
+    const title = value("achievement-title");
+    if (!title) return showNotice("Укажи название олимпиады или конкурса.");
+    const year = value("achievement-year");
+    if (year && !/^(19|20)\d{2}$/.test(year)) return showNotice("Укажи год в формате 2026.");
+    let photo = "";
+    try { photo = await filePhoto("achievement-photo"); }
+    catch (error) { return showNotice(error.message, "error"); }
+    const id = value("achievement-edit-id");
+    const old = data.achievements.find(x => x.id === id);
+    const item = { id: id || createId(), title, subject: value("achievement-subject"), grade: value("achievement-grade"), stage: value("achievement-stage"), result: value("achievement-result"), year, photo: photo || old?.photo || "" };
+    const previous = data.achievements.slice();
+    if (id) data.achievements = data.achievements.map(x => x.id === id ? item : x);
+    else data.achievements.push(item);
+    if (!saveData()) { data.achievements = previous; return; }
+    showNotice(id ? "Изменения достижения сохранены." : "Достижение добавлено в портфолио.");
+    renderPortfolio();
+  });
+
+  document.getElementById("course-add").addEventListener("click", async () => {
+    const title = value("course-title");
+    if (!title) return showNotice("Укажи название курса или программы.");
+    let photo = "";
+    try { photo = await filePhoto("course-photo"); }
+    catch (error) { return showNotice(error.message, "error"); }
+    const id = value("course-edit-id");
+    const old = data.courses.find(x => x.id === id);
+    const item = { id: id || createId(), title, organization: value("course-organization"), date: value("course-date"), photo: photo || old?.photo || "" };
+    const previous = data.courses.slice();
+    if (id) data.courses = data.courses.map(x => x.id === id ? item : x);
+    else data.courses.push(item);
+    if (!saveData()) { data.courses = previous; return; }
+    showNotice(id ? "Изменения записи сохранены." : "Курс или сертификат добавлен.");
+    renderPortfolio();
+  });
+
+  document.getElementById("project-cancel-edit").addEventListener("click", () => renderPortfolio());
+  document.getElementById("achievement-cancel-edit").addEventListener("click", () => renderPortfolio());
+  document.getElementById("course-cancel-edit").addEventListener("click", () => renderPortfolio());
   document.getElementById("portfolio-word").addEventListener("click", exportPortfolioWord);
   document.getElementById("portfolio-pdf").addEventListener("click", printPortfolio);
   document.getElementById("portfolio-text").addEventListener("click", exportPortfolioText);
@@ -1351,14 +1400,10 @@ function renderPortfolio() {
     if (!await confirmInPage("Удалить все данные портфолио, маршрута, обучения и возможностей на этом устройстве? Перед удалением скачай резервную копию.")) return;
     data = JSON.parse(JSON.stringify(defaultData));
     ["navigator_universities_v1","navigator_education_v1","navigator_opportunities_v1"].forEach(key => { try { localStorage.removeItem(key); } catch {} });
-    if (saveData()) {
-      renderPortfolio();
-      showNotice("Данные на этом устройстве удалены.");
-    }
+    if (saveData()) { renderPortfolio(); showNotice("Данные на этом устройстве удалены."); }
   });
-  drawProjects(); drawAchievements();
+  drawProjects(); drawAchievements(); drawCourses();
 }
-
 function compressCertificateImage(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -1401,7 +1446,11 @@ function buildPortfolioHTML() {
     '<p class="profile-field"><strong>' + escapeHTML(label) + ':</strong> ' + escapeHTML(value || fallback || "Не заполнено") + '</p>';
   const projects = data.projects.map((item, i) =>
     '<article class="project-item"><h3>' + (i + 1) + '. ' + escapeHTML(item.title || "Проект") + '</h3><p>' +
-    escapeHTML(item.description || "Описание не добавлено.") + '</p></article>'
+    escapeHTML(item.description || "Описание не добавлено.") + '</p>' +
+    (item.result ? '<p><strong>Результат:</strong> ' + escapeHTML(item.result) + '</p>' : '') +
+    (item.skills ? '<p><strong>Навыки:</strong> ' + escapeHTML(item.skills) + '</p>' : '') +
+    (item.date ? '<p class="meta">Дата: ' + escapeHTML(item.date) + '</p>' : '') +
+    (item.photo ? '<img class="certificate" src="' + escapeHTML(item.photo) + '" alt="Результат проекта">' : '') + '</article>'
   ).join("");
   const achievements = data.achievements.map((item, i) => {
     const x = getAchievementDetails(item);
@@ -1410,6 +1459,11 @@ function buildPortfolioHTML() {
       (item.photo ? '<img class="certificate" src="' + escapeHTML(item.photo) + '" alt="Грамота или сертификат: ' + escapeHTML(x.title) + '">' : '') +
       '</article>';
   }).join("");
+  const courses = (data.courses || []).map((item, i) =>
+    '<article class="achievement-item"><h3>' + (i + 1) + '. ' + escapeHTML(item.title || "Курс или программа") + '</h3><p class="meta">' +
+    escapeHTML([item.organization, item.date].filter(Boolean).join(" · ")) + '</p>' +
+    (item.photo ? '<img class="certificate" src="' + escapeHTML(item.photo) + '" alt="Сертификат: ' + escapeHTML(item.title || "") + '">' : '') + '</article>'
+  ).join("");
 
   return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
   '<title>Портфолио ученика</title><style>' +
@@ -1421,11 +1475,12 @@ function buildPortfolioHTML() {
   'h2{font-size:17pt;color:#2457a6;margin:17mm 0 7mm;padding-bottom:3mm;border-bottom:1.5px solid #cbd8e9;page-break-after:avoid}' +
   'h3{font-size:12pt;color:#1d2938;margin:8mm 0 2mm;page-break-after:avoid}p{margin:2mm 0 4mm}.profile-field{padding:2mm 0;border-bottom:1px solid #e8edf3}' +
   '.project-item,.achievement-item{margin:5mm 0 8mm;padding-bottom:4mm;border-bottom:1px solid #e1e7ef;break-inside:avoid;page-break-inside:avoid}' +
-  '.meta{color:#687586;font-size:10pt}.certificate{display:block;max-width:100%;width:auto;height:auto;max-height:145mm;object-fit:contain;margin:5mm auto 2mm;break-inside:avoid;page-break-inside:avoid}' +
+  '.meta{color:#687586;font-size:10pt}.certificate{display:block;max-width:100%;width:auto;height:auto;max-height:145mm;object-fit:contain;margin:5mm auto 2mm;break-inside:avoid;page-break-inside:avoid}.profile-photo{max-width:42mm;max-height:50mm;object-fit:cover;margin:0 auto 8mm}' +
   '.empty{color:#687586;font-style:italic}.generated{margin-top:18mm;padding-top:4mm;border-top:1px solid #dfe5ed;color:#687586;font-size:9pt}' +
   '@page{size:A4;margin:18mm 16mm}@media print{body{max-width:none}.cover{min-height:255mm}}' +
   '</style></head><body><section class="cover"><div class="brand">Навигатор будущего</div>' +
-  '<h1>Портфолио ученика</h1><div class="cover-subtitle">Проекты, олимпиады и другие достижения</div>' +
+  (p.photo ? '<img class="profile-photo" src="' + escapeHTML(p.photo) + '" alt="Фотография ученика">' : '') +
+  '<h1>Портфолио ученика</h1><div class="cover-subtitle">Проекты, олимпиады, курсы и другие достижения</div>' +
   '<div class="cover-name">' + escapeHTML(p.name || "Имя ученика") + '</div><div class="cover-meta">' +
   escapeHTML([p.grade, p.school, p.city].filter(Boolean).join(" · ") || "Класс · Учебное заведение · Город") +
   '</div></section><section><h2>1. Сведения об ученике</h2>' +
@@ -1435,10 +1490,11 @@ function buildPortfolioHTML() {
   (projects || '<p class="empty">Проекты пока не добавлены.</p>') +
   '</section><section><h2>3. Олимпиады и достижения</h2>' +
   (achievements || '<p class="empty">Достижения пока не добавлены.</p>') +
+  '</section><section><h2>4. Курсы, программы и сертификаты</h2>' +
+  (courses || '<p class="empty">Курсы и сертификаты пока не добавлены.</p>') +
   '</section><p class="generated">Подготовлено в «Навигаторе будущего» · ' +
   new Date().toLocaleDateString("ru-RU") + '</p></body></html>';
 }
-
 function loadDocxLibrary() {
   if (window.docx && window.docx.Document && window.docx.Packer) return Promise.resolve(window.docx);
   if (window.__navigatorDocxPromise) return window.__navigatorDocxPromise;
@@ -1493,6 +1549,34 @@ function dataUrlToBytes(dataUrl) {
   return bytes;
 }
 
+async function appendPortfolioDocxImage(docx, children, dataUrl, label) {
+  if (!dataUrl) return;
+  try {
+    const bytes = dataUrlToBytes(dataUrl);
+    const image = new Image();
+    const dimensions = await new Promise((resolve, reject) => {
+      image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
+      image.onerror = reject;
+      image.src = dataUrl;
+    });
+    const scale = Math.min(1, 500 / dimensions.width, 620 / dimensions.height);
+    children.push(new docx.Paragraph({
+      alignment: docx.AlignmentType.CENTER,
+      spacing: { before: 80, after: 220 },
+      children: [new docx.ImageRun({
+        data: bytes,
+        transformation: {
+          width: Math.max(1, Math.round(dimensions.width * scale)),
+          height: Math.max(1, Math.round(dimensions.height * scale))
+        }
+      })]
+    }));
+  } catch (error) {
+    console.warn("Не удалось добавить изображение в DOCX:", label, error);
+    children.push(wordParagraph(docx, "Не удалось включить изображение: " + (label || "файл"), { color: "687586" }));
+  }
+}
+
 async function createPortfolioDocx() {
   const docx = await loadDocxLibrary();
   const p = data.profile || {};
@@ -1519,12 +1603,19 @@ async function createPortfolioDocx() {
     }));
   });
 
+  await appendPortfolioDocxImage(docx, children, p.photo, "Фотография ученика");
+
   children.push(wordHeading(docx, "2. Проекты и работы"));
   if (!data.projects.length) children.push(wordParagraph(docx, "Проекты пока не добавлены.", { color: "687586" }));
-  data.projects.forEach((item, index) => {
+  for (let index = 0; index < data.projects.length; index++) {
+    const item = data.projects[index];
     children.push(wordParagraph(docx, (index + 1) + ". " + (item.title || "Проект"), { bold: true, color: "1D2938", after: 70 }));
-    children.push(wordParagraph(docx, item.description || "Описание не добавлено.", { after: 220 }));
-  });
+    children.push(wordParagraph(docx, item.description || "Описание не добавлено.", { after: 100 }));
+    if (item.result) children.push(wordParagraph(docx, "Результат: " + item.result, { after: 70 }));
+    if (item.skills) children.push(wordParagraph(docx, "Навыки: " + item.skills, { after: 70 }));
+    if (item.date) children.push(wordParagraph(docx, "Дата: " + item.date, { color: "687586", after: 70 }));
+    await appendPortfolioDocxImage(docx, children, item.photo, "Результат проекта");
+  }
 
   children.push(wordHeading(docx, "3. Олимпиады и достижения"));
   if (!data.achievements.length) children.push(wordParagraph(docx, "Достижения пока не добавлены.", { color: "687586" }));
@@ -1533,32 +1624,16 @@ async function createPortfolioDocx() {
     const x = getAchievementDetails(item);
     children.push(wordParagraph(docx, (index + 1) + ". " + x.title, { bold: true, color: "1D2938", after: 70 }));
     children.push(wordParagraph(docx, [x.subject, x.grade, x.stage, x.result, x.year].filter(Boolean).join(" · "), { color: "687586", after: 100 }));
-    if (item.photo) {
-      try {
-        const bytes = dataUrlToBytes(item.photo);
-        const image = new Image();
-        const dimensions = await new Promise((resolve, reject) => {
-          image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
-          image.onerror = reject;
-          image.src = item.photo;
-        });
-        const scale = Math.min(1, 500 / dimensions.width, 620 / dimensions.height);
-        children.push(new docx.Paragraph({
-          alignment: docx.AlignmentType.CENTER,
-          spacing: { before: 80, after: 220 },
-          children: [new docx.ImageRun({
-            data: bytes,
-            transformation: {
-              width: Math.max(1, Math.round(dimensions.width * scale)),
-              height: Math.max(1, Math.round(dimensions.height * scale))
-            }
-          })]
-        }));
-      } catch (error) {
-        console.warn("Не удалось добавить изображение достижения в DOCX:", error);
-        children.push(wordParagraph(docx, "Изображение документа не удалось включить в файл.", { color: "687586" }));
-      }
-    }
+    await appendPortfolioDocxImage(docx, children, item.photo, "Грамота или диплом");
+  }
+
+  children.push(wordHeading(docx, "4. Курсы, программы и сертификаты"));
+  if (!(data.courses || []).length) children.push(wordParagraph(docx, "Курсы и сертификаты пока не добавлены.", { color: "687586" }));
+  for (let index = 0; index < (data.courses || []).length; index++) {
+    const item = data.courses[index];
+    children.push(wordParagraph(docx, (index + 1) + ". " + (item.title || "Курс или программа"), { bold: true, color: "1D2938", after: 70 }));
+    children.push(wordParagraph(docx, [item.organization, item.date].filter(Boolean).join(" · "), { color: "687586", after: 100 }));
+    await appendPortfolioDocxImage(docx, children, item.photo, "Сертификат курса");
   }
 
   children.push(wordParagraph(docx, "Подготовлено в «Навигаторе будущего» · " + new Date().toLocaleDateString("ru-RU"), { size: 18, color: "687586", after: 0 }));
@@ -1719,24 +1794,28 @@ function printPortfolio() {
 function exportPortfolioText() {
   const p = data.profile || {};
   const lines = ["ПОРТФОЛИО УЧЕНИКА", "", `ФИО: ${p.name || "Не заполнено"}`, `Класс: ${p.grade || "Не заполнено"}`, `Школа: ${p.school || "Не заполнено"}`, `Город: ${p.city || "Не заполнено"}`, `Интересы: ${p.interests || "Не указаны"}`, `Навыки: ${p.skills || "Не указаны"}`, "", "ПРОЕКТЫ"];
-  data.projects.forEach((x,i) => lines.push(`${i+1}. ${x.title || "Проект"}`, x.description || ""));
+  data.projects.forEach((x,i) => lines.push(`${i+1}. ${x.title || "Проект"}`, x.description || "", x.result ? "Результат: " + x.result : "", x.skills ? "Навыки: " + x.skills : "", x.date ? "Дата: " + x.date : ""));
   lines.push("", "ОЛИМПИАДЫ, КОНКУРСЫ И ДОСТИЖЕНИЯ");
   data.achievements.forEach((item,i) => { const x=getAchievementDetails(item); lines.push(`${i+1}. ${x.title}`, [x.subject,x.grade,x.stage,x.result,x.year].filter(Boolean).join(" · ")); });
-  const blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/plain;charset=utf-8" });
-  offerBlobDownload(blob, "portfolio-navigator-future.txt", "Текстовая версия портфолио готова.");
+  lines.push("", "КУРСЫ, ПРОГРАММЫ И СЕРТИФИКАТЫ");
+  (data.courses || []).forEach((item,i) => lines.push(`${i+1}. ${item.title || "Курс"}`, [item.organization,item.date].filter(Boolean).join(" · ")));
+  const blob = new Blob(["\ufeff" + lines.filter((line,index) => line !== "" || lines[index-1] !== "").join("\n")], { type: "text/plain;charset=utf-8" });
+  offerBlobDownload(blob, "portfolio-navigator-future.txt", "Текстовая версия полного портфолио готова.");
   showNotice("TXT-файл подготовлен. Сохрани его по ссылке или через меню «Поделиться».");
 }
-
 function drawProjects() {
   const list = document.getElementById("project-list");
   if (!list) return;
-
   list.innerHTML = data.projects.length ? data.projects.map(item => `
     <article class="content-card">
-      <h3>${escapeHTML(item.title)}</h3>
-      <p>${escapeHTML(item.description)}</p>
-      <button class="danger-button" data-project-delete="${item.id}">Удалить</button>
-    </article>`).join("") : `<p class="empty-state">Проектов пока нет.</p>`;
+      <h3>${escapeHTML(item.title || "Проект")}</h3>
+      <p>${escapeHTML(item.description || "Описание не добавлено.")}</p>
+      ${item.result ? '<p><strong>Результат:</strong> ' + escapeHTML(item.result) + '</p>' : ''}
+      ${item.skills ? '<p><strong>Навыки:</strong> ' + escapeHTML(item.skills) + '</p>' : ''}
+      ${item.date ? '<p class="muted small">Дата: ' + escapeHTML(item.date) + '</p>' : ''}
+      ${item.photo ? '<img class="certificate-preview" src="' + escapeHTML(item.photo) + '" alt="Изображение результата проекта">' : ''}
+      <div class="row wrap"><button class="secondary-button" data-project-edit="${escapeHTML(item.id || "")}">Редактировать</button><button class="danger-button" data-project-delete="${escapeHTML(item.id || "")}">Удалить</button></div>
+    </article>`).join("") : `<p class="empty-state">Проектов пока нет. Добавь первый проект, исследование или практическую работу.</p>`;
 }
 
 function drawAchievements() {
@@ -1748,9 +1827,21 @@ function drawAchievements() {
       <h3>${escapeHTML(x.title)}</h3>
       <p>${escapeHTML([x.subject,x.grade,x.stage,x.result,x.year].filter(Boolean).join(" · "))}</p>
       ${item.photo ? `<img class="certificate-preview" src="${escapeHTML(item.photo)}" alt="Фото грамоты">` : '<p class="muted small">Фото грамоты не приложено.</p>'}
-      <button class="danger-button" data-achievement-delete="${escapeHTML(item.id || "")}">Удалить</button>
+      <div class="row wrap"><button class="secondary-button" data-achievement-edit="${escapeHTML(item.id || "")}">Редактировать</button><button class="danger-button" data-achievement-delete="${escapeHTML(item.id || "")}">Удалить</button></div>
     </article>`;
   }).join("") : `<p class="empty-state">Достижений пока нет.</p>`;
+}
+
+function drawCourses() {
+  const list = document.getElementById("course-list");
+  if (!list) return;
+  list.innerHTML = data.courses.length ? data.courses.map(item => `
+    <article class="content-card">
+      <h3>${escapeHTML(item.title || "Курс или программа")}</h3>
+      <p>${escapeHTML([item.organization, item.date].filter(Boolean).join(" · ") || "Дополнительные сведения не указаны.")}</p>
+      ${item.photo ? '<img class="certificate-preview" src="' + escapeHTML(item.photo) + '" alt="Фото сертификата">' : ''}
+      <div class="row wrap"><button class="secondary-button" data-course-edit="${escapeHTML(item.id || "")}">Редактировать</button><button class="danger-button" data-course-delete="${escapeHTML(item.id || "")}">Удалить</button></div>
+    </article>`).join("") : `<p class="empty-state">Курсы и сертификаты пока не добавлены.</p>`;
 }
 
 function renderOpportunities() {
@@ -2253,6 +2344,63 @@ document.addEventListener("click", event => {
     if (!saveData()) { data.route = previous; return; }
     drawRoute();
     showNotice("Шаг удалён из маршрута.");
+    return;
+  }
+
+  const projectEdit = event.target.closest("[data-project-edit]");
+  if (projectEdit) {
+    const item = data.projects.find(x => x.id === projectEdit.dataset.projectEdit);
+    if (!item) return;
+    document.getElementById("project-edit-id").value = item.id;
+    document.getElementById("project-title").value = item.title || "";
+    document.getElementById("project-description").value = item.description || "";
+    document.getElementById("project-result").value = item.result || "";
+    document.getElementById("project-skills").value = item.skills || "";
+    document.getElementById("project-date").value = item.date || "";
+    document.getElementById("project-add").textContent = "Сохранить изменения";
+    document.getElementById("project-cancel-edit").hidden = false;
+    document.getElementById("project-form").scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+
+  const achievementEdit = event.target.closest("[data-achievement-edit]");
+  if (achievementEdit) {
+    const item = data.achievements.find(x => x.id === achievementEdit.dataset.achievementEdit);
+    if (!item) return;
+    document.getElementById("achievement-edit-id").value = item.id;
+    document.getElementById("achievement-title").value = item.title || "";
+    document.getElementById("achievement-subject").value = item.subject || "";
+    document.getElementById("achievement-grade").value = item.grade || "";
+    document.getElementById("achievement-stage").value = item.stage || "";
+    document.getElementById("achievement-result").value = item.result || "";
+    document.getElementById("achievement-year").value = item.year || "";
+    document.getElementById("achievement-add").textContent = "Сохранить изменения";
+    document.getElementById("achievement-cancel-edit").hidden = false;
+    document.getElementById("achievement-form").scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+
+  const courseEdit = event.target.closest("[data-course-edit]");
+  if (courseEdit) {
+    const item = data.courses.find(x => x.id === courseEdit.dataset.courseEdit);
+    if (!item) return;
+    document.getElementById("course-edit-id").value = item.id;
+    document.getElementById("course-title").value = item.title || "";
+    document.getElementById("course-organization").value = item.organization || "";
+    document.getElementById("course-date").value = item.date || "";
+    document.getElementById("course-add").textContent = "Сохранить изменения";
+    document.getElementById("course-cancel-edit").hidden = false;
+    document.getElementById("course-form").scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+
+  const courseDelete = event.target.closest("[data-course-delete]");
+  if (courseDelete) {
+    const previous = data.courses.slice();
+    data.courses = data.courses.filter(x => x.id !== courseDelete.dataset.courseDelete);
+    if (!saveData()) { data.courses = previous; return; }
+    drawCourses();
+    showNotice("Курс или сертификат удалён.");
     return;
   }
 
