@@ -1592,3 +1592,19 @@ input, textarea, select { min-width: 0; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Официальная схема структуры платформы */
+.home-platform-map{padding:58px 0 62px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.home-platform-heading{margin-bottom:20px}
+.platform-map-visual{margin:18px 0 24px;padding:12px 8px;background:#F4F3EF;border-top:1px solid #D9DDE2;border-bottom:1px solid #D9DDE2}
+.platform-map-visual svg{display:block;width:100%;height:auto;max-height:260px}
+.platform-map-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:34px}
+.platform-map-item{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px 14px;padding:20px 0;border-top:1px solid var(--border);min-width:0}
+.platform-map-item>span{display:grid;place-items:center;width:32px;height:32px;border:1px solid #9AAEC4;color:#24466F;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.platform-map-item h3{margin:1px 0 7px;font-size:17px;font-weight:650;letter-spacing:-.02em}
+.platform-map-item p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.platform-map-item button{grid-column:2;justify-self:start;padding:4px 0;border:0;background:transparent;color:var(--accent-strong);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.platform-map-item button:hover{text-decoration:underline}
+.platform-map-note{margin:20px 0 0;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:11px;line-height:1.55}
+@media(max-width:760px){.home-platform-map{padding:42px 0}.platform-map-grid{grid-template-columns:1fr;column-gap:0}.platform-map-visual{padding:8px 0}.platform-map-visual svg{min-width:620px;max-width:none;width:100%}.platform-map-visual{overflow-x:auto}.platform-map-item{padding:17px 0}}
+@media(prefers-reduced-motion:no-preference){.platform-map-item button{transition:color .15s ease}}
