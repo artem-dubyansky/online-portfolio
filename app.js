@@ -734,6 +734,43 @@ function renderHome() {
         <p>Записи хранятся в этом браузере на твоём устройстве.</p>
       </aside>
     </section>
+
+    <section class="home-platform-map" aria-labelledby="platform-map-title">
+      <div class="home-section-heading home-platform-heading">
+        <p class="home-kicker">СТРУКТУРА ПЛАТФОРМЫ</p>
+        <h2 id="platform-map-title">От интереса — к осознанному выбору</h2>
+        <p>Восемь связанных разделов помогают последовательно исследовать профессии, получать опыт, планировать обучение и готовиться к поступлению.</p>
+      </div>
+      <div class="platform-map-visual" role="img" aria-label="Схема из восьми разделов: профориентация, мир профессий, практика и проекты, образование, мой маршрут, портфолио, возможности и поступление.">
+        <svg viewBox="0 0 1120 258" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M140 70 H980 M980 70 V190 H140" fill="none" stroke="#9AAEC4" stroke-width="2"/>
+          <path d="M140 70 H980 M980 190 H140" fill="none" stroke="#9AAEC4" stroke-width="2" stroke-dasharray="4 7"/>
+          <g fill="#F4F3EF" stroke="#315F91" stroke-width="2">
+            <circle cx="140" cy="70" r="20"/><circle cx="420" cy="70" r="20"/><circle cx="700" cy="70" r="20"/><circle cx="980" cy="70" r="20"/>
+            <circle cx="980" cy="190" r="20"/><circle cx="700" cy="190" r="20"/><circle cx="420" cy="190" r="20"/><circle cx="140" cy="190" r="20"/>
+          </g>
+          <g fill="#24466F" font-family="IBM Plex Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="central">
+            <text x="140" y="70">01</text><text x="420" y="70">02</text><text x="700" y="70">03</text><text x="980" y="70">04</text>
+            <text x="980" y="190">05</text><text x="700" y="190">06</text><text x="420" y="190">07</text><text x="140" y="190">08</text>
+          </g>
+          <g fill="#5D6875" font-family="IBM Plex Sans, Arial, sans-serif" font-size="13" text-anchor="middle">
+            <text x="140" y="30">ИНТЕРЕСЫ</text><text x="420" y="30">ПРОФЕССИИ</text><text x="700" y="30">ОПЫТ</text><text x="980" y="30">ОБУЧЕНИЕ</text>
+            <text x="980" y="235">ПЛАН</text><text x="700" y="235">ДОСТИЖЕНИЯ</text><text x="420" y="235">ВОЗМОЖНОСТИ</text><text x="140" y="235">ПОСТУПЛЕНИЕ</text>
+          </g>
+        </svg>
+      </div>
+      <div class="platform-map-grid">
+        <article class="platform-map-item"><span>01</span><div><h3>Профориентация</h3><p>Ответь на вопросы о своих интересах, привычных способах решения задач и предпочтениях. Получи направления для дальнейшего исследования.</p></div><button data-page="orientation">Пройти диагностику →</button></article>
+        <article class="platform-map-item"><span>02</span><div><h3>Мир профессий</h3><p>Изучи реальные профессиональные области, задачи специалистов и знания, которые применяются в работе.</p></div><button data-page="professions">Изучить профессии →</button></article>
+        <article class="platform-map-item"><span>03</span><div><h3>Практика и проекты</h3><p>Попробуй учебные задания, проверь интерес на практике и создай проекты, которые можно сохранить в портфолио.</p></div><button data-page="practice">Перейти к практике →</button></article>
+        <article class="platform-map-item"><span>04</span><div><h3>Образование</h3><p>Найди курсы, кружки и образовательные программы. Проверяй даты, условия участия и информацию у организаторов.</p></div><button data-page="education">Подобрать обучение →</button></article>
+        <article class="platform-map-item"><span>05</span><div><h3>Мой маршрут</h3><p>Составь личный план: поставь учебные цели, запиши следующие действия и отмечай выполненные шаги.</p></div><button data-page="route">Составить маршрут →</button></article>
+        <article class="platform-map-item"><span>06</span><div><h3>Портфолио</h3><p>Собирай проекты, олимпиады, сертификаты и другие достижения. Подготовь материалы для представления своих результатов.</p></div><button data-page="portfolio">Открыть портфолио →</button></article>
+        <article class="platform-map-item"><span>07</span><div><h3>Возможности</h3><p>Отслеживай олимпиады, конкурсы, экскурсии и мероприятия, которые помогают получить новый опыт.</p></div><button data-page="opportunities">Найти возможности →</button></article>
+        <article class="platform-map-item"><span>08</span><div><h3>Поступление</h3><p>Сравнивай учебные заведения и программы, изучай вступительные требования, экзамены и сроки приёма.</p></div><button data-page="admission">Изучить поступление →</button></article>
+      </div>
+      <p class="platform-map-note">Разделы можно использовать в удобном порядке. Схема показывает возможную последовательность работы, а не обязательный маршрут.</p>
+    </section>
     <section class="home-start" aria-labelledby="home-start-title">
       <div class="home-section-heading">
         <p class="home-kicker">С ЧЕГО НАЧАТЬ</p>
